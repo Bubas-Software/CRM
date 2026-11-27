@@ -1,0 +1,114 @@
+{
+  "name": "duotone-filled",
+  "grid": 24,
+  "live": 20,
+  "paint": "fill",
+  "minBar": 2.2,
+  "prefix": "gst",
+  "radius": {
+    "outer": 3,
+    "inner": 1.2
+  },
+  "tones": {
+    "detail": {
+      "fallbackOpacity": 1,
+      "role": "identifies the icon and remains legible alone at 16 px"
+    },
+    "body": {
+      "fallbackOpacity": 0.4,
+      "role": "supports the mass of the icon"
+    }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "detail": {
+          "hex": "#596a82",
+          "token": "--slate"
+        },
+        "body": {
+          "hex": "#e2e8f0",
+          "token": "--line"
+        }
+      },
+      "hover": {
+        "detail": {
+          "hex": "#0f3d4a",
+          "token": "--petroleum"
+        },
+        "body": {
+          "hex": "#ddf7ec",
+          "token": "--mint"
+        }
+      },
+      "active": {
+        "detail": {
+          "hex": "#0f3d4a",
+          "token": "--petroleum"
+        },
+        "body": {
+          "hex": "#ddf7ec",
+          "token": "--mint"
+        }
+      },
+      "disabled": {
+        "detail": "#9aa6b2",
+        "body": "#f1f5f9"
+      }
+    }
+  },
+  "sizes": [
+    16,
+    20,
+    24,
+    48
+  ],
+  "primaryCheck": true,
+  "context": {
+    "font": "Inter, Segoe UI, system-ui, sans-serif",
+    "radius": 13,
+    "brand": "#0f3d4a",
+    "onBrand": "#ffffff",
+    "surface": "#f8fafc",
+    "sidebar": "#111827",
+    "text": "#111827",
+    "border": "#e2e8f0"
+  },
+  "rationale": [
+    {
+      "decision": "duotone-filled, flat shapes with no outlines",
+      "because": "the owner selected this style; the product uses a restrained, flat dashboard with a dark sidebar",
+      "source": "user selection; public/style.css:3-10"
+    },
+    {
+      "decision": "24 grid, 20 live area, sizes 16/20/24/48",
+      "because": "the owner approved these sizes; 16-24 fit navigation and indicators, while 48 fits empty states",
+      "source": "user selection; drawing-guide.md section 1"
+    },
+    {
+      "decision": "outer radius 3, inner radius 1.2",
+      "because": "the interface uses soft 8-18 px corners on controls, cards, and panels",
+      "source": "public/style.css:3-8"
+    },
+    {
+      "decision": "inactive detail uses --slate and active detail uses --petroleum",
+      "because": "these tokens carry the text and primary-action colors and exceed the required contrast on light surfaces",
+      "source": "public/style.css:1"
+    },
+    {
+      "decision": "body tone uses --line when idle and --mint when active",
+      "because": "the colors are existing surface tokens that pair with the interface's blue-green brand",
+      "source": "public/style.css:1"
+    },
+    {
+      "decision": "light theme only, with a local override for the dark navigation surface",
+      "because": "the app has no theme switch; the sidebar is dark even in the single light theme",
+      "source": "public/style.css:1,4"
+    },
+    {
+      "decision": "Inter-based catalog context",
+      "because": "the application declares Inter before system fallbacks",
+      "source": "public/style.css:1"
+    }
+  ]
+}

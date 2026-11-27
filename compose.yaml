@@ -1,0 +1,21 @@
+services:
+  crm-postgres:
+    image: postgres:17-alpine
+    container_name: gestivo-crm-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CRM_DB_NAME:?Configure CRM_DB_NAME in .env}
+      POSTGRES_USER: ${CRM_DB_USER:?Configure CRM_DB_USER in .env}
+      POSTGRES_PASSWORD: ${CRM_DB_PASSWORD:?Configure CRM_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${CRM_DB_PORT:-55439}:5432"
+    volumes:
+      - crm-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  crm-postgres-data:

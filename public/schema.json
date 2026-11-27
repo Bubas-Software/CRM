@@ -1,0 +1,759 @@
+{
+  "fields": {
+    "leads": [
+      {
+        "key": "A",
+        "label": "Data de entrada",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "B",
+        "label": "Nome ou identificação do lead",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "C",
+        "label": "Empresa",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "D",
+        "label": "Segmento",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Comércio local",
+          "Prestação de serviços",
+          "Venda com equipe ou por peso",
+          "Outro"
+        ],
+        "closed": false
+      },
+      {
+        "key": "E",
+        "label": "Canal de origem",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Instagram",
+          "TikTok",
+          "YouTube",
+          "WhatsApp",
+          "Site",
+          "Indicação",
+          "Prospecção ativa",
+          "Outro"
+        ],
+        "closed": false
+      },
+      {
+        "key": "F",
+        "label": "Conteúdo de origem",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "G",
+        "label": "Principal dificuldade",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Fluxo de caixa",
+          "Contas a pagar e receber",
+          "Mistura de contas PF/PJ",
+          "Precificação",
+          "Falta de relatórios",
+          "Inadimplência",
+          "Organização geral",
+          "Outro"
+        ],
+        "closed": false
+      },
+      {
+        "key": "H",
+        "label": "Qualificação",
+        "type": "text",
+        "required": true,
+        "options": [
+          "A qualificar",
+          "Qualificado",
+          "Não qualificado"
+        ],
+        "closed": true
+      },
+      {
+        "key": "I",
+        "label": "Status comercial",
+        "type": "text",
+        "required": true,
+        "options": [
+          "Novo",
+          "Em contato",
+          "Demonstração agendada",
+          "Demonstração realizada",
+          "Em teste",
+          "Negociação",
+          "Ganho",
+          "Perdido"
+        ],
+        "closed": true
+      },
+      {
+        "key": "J",
+        "label": "Demonstração (data)",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "K",
+        "label": "Início do teste",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "L",
+        "label": "Data de follow-up",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "M",
+        "label": "Conversão (data da assinatura)",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "N",
+        "label": "Motivo da perda",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Preço",
+          "Sem prioridade agora",
+          "Escolheu concorrente",
+          "Falta de funcionalidade",
+          "Sem resposta",
+          "Fora do perfil",
+          "Outro"
+        ],
+        "closed": false
+      },
+      {
+        "key": "O",
+        "label": "Valor da assinatura (R$/mês)",
+        "type": "money",
+        "required": false
+      },
+      {
+        "key": "P",
+        "label": "Data de cancelamento",
+        "type": "date",
+        "required": false
+      }
+    ],
+    "calendar": [
+      {
+        "key": "A",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "C",
+        "label": "Plataforma",
+        "type": "text",
+        "required": true,
+        "options": [
+          "Instagram",
+          "TikTok",
+          "YouTube"
+        ],
+        "closed": true
+      },
+      {
+        "key": "D",
+        "label": "Tema",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "E",
+        "label": "Segmento",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Comércio local",
+          "Prestação de serviços",
+          "Venda com equipe ou por peso",
+          "Outro"
+        ],
+        "closed": false
+      },
+      {
+        "key": "F",
+        "label": "Pilar editorial",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Educativo",
+          "Identificação",
+          "Autoridade",
+          "Produto / Demonstração",
+          "Comercial",
+          "Institucional"
+        ],
+        "closed": false
+      },
+      {
+        "key": "G",
+        "label": "Formato",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Reels",
+          "Carrossel",
+          "Post estático",
+          "Stories",
+          "Vídeo curto",
+          "Shorts",
+          "Vídeo longo",
+          "Live"
+        ],
+        "closed": false
+      },
+      {
+        "key": "H",
+        "label": "Objetivo",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Alcance",
+          "Engajamento",
+          "Autoridade",
+          "Geração de leads",
+          "Conversão",
+          "Relacionamento"
+        ],
+        "closed": false
+      },
+      {
+        "key": "I",
+        "label": "Etapa do funil",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Topo (descoberta)",
+          "Meio (consideração)",
+          "Fundo (decisão)",
+          "Pós-venda (retenção)"
+        ],
+        "closed": false
+      },
+      {
+        "key": "J",
+        "label": "Gancho",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "K",
+        "label": "CTA",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "L",
+        "label": "Indicador de sucesso",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "M",
+        "label": "Responsável",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Head de Operações",
+          "CMO",
+          "Roteirista",
+          "Designer",
+          "Growth",
+          "Comercial / SDR"
+        ],
+        "closed": false
+      },
+      {
+        "key": "N",
+        "label": "Link do roteiro",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "O",
+        "label": "Link do criativo",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "P",
+        "label": "Status",
+        "type": "text",
+        "required": true,
+        "options": [
+          "Backlog",
+          "Planejado",
+          "Em produção",
+          "Em revisão",
+          "Aprovado",
+          "Agendado",
+          "Publicado",
+          "Em análise"
+        ],
+        "closed": true
+      },
+      {
+        "key": "Q",
+        "label": "Data de publicação",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "R",
+        "label": "Link da publicação",
+        "type": "url",
+        "required": false
+      }
+    ],
+    "production": [
+      {
+        "key": "A",
+        "label": "Etapa",
+        "type": "text",
+        "required": true,
+        "options": [
+          "Ideia",
+          "Pauta",
+          "Roteiro",
+          "Gravação",
+          "Edição",
+          "Arte",
+          "Revisão",
+          "Aprovação"
+        ],
+        "closed": false
+      },
+      {
+        "key": "B",
+        "label": "Item / descrição da tarefa",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "C",
+        "label": "Conteúdo relacionado (tema do calendário)",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "D",
+        "label": "Plataforma",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Instagram",
+          "TikTok",
+          "YouTube"
+        ],
+        "closed": true
+      },
+      {
+        "key": "E",
+        "label": "Responsável",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Head de Operações",
+          "CMO",
+          "Roteirista",
+          "Designer",
+          "Growth",
+          "Comercial / SDR"
+        ],
+        "closed": false
+      },
+      {
+        "key": "F",
+        "label": "Início",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "G",
+        "label": "Prazo",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "H",
+        "label": "Prioridade",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Alta",
+          "Média",
+          "Baixa"
+        ],
+        "closed": false
+      },
+      {
+        "key": "I",
+        "label": "Status",
+        "type": "text",
+        "required": true,
+        "options": [
+          "Backlog",
+          "Planejado",
+          "Em produção",
+          "Em revisão",
+          "Aprovado",
+          "Agendado",
+          "Publicado",
+          "Em análise",
+          "Concluído"
+        ],
+        "closed": true
+      },
+      {
+        "key": "J",
+        "label": "Dependências",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "K",
+        "label": "Critério de conclusão",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "L",
+        "label": "Observações",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "performance": [
+      {
+        "key": "A",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "Z",
+        "label": "Plataforma",
+        "type": "text",
+        "required": true,
+        "closed": true,
+        "options": [
+          "Instagram",
+          "TikTok",
+          "YouTube"
+        ]
+      },
+      {
+        "key": "B",
+        "label": "Conteúdo",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "C",
+        "label": "Link",
+        "type": "url",
+        "required": false
+      },
+      {
+        "key": "D",
+        "label": "Formato",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Reels",
+          "Carrossel",
+          "Post estático",
+          "Stories",
+          "Vídeo curto",
+          "Shorts",
+          "Vídeo longo",
+          "Live"
+        ],
+        "closed": false
+      },
+      {
+        "key": "E",
+        "label": "Visualizações",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "F",
+        "label": "Alcance / impressões",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "G",
+        "label": "Curtidas",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "H",
+        "label": "Comentários",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "I",
+        "label": "Compartilhamentos",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "J",
+        "label": "Salvamentos",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "K",
+        "label": "Retenção (%)",
+        "type": "percent",
+        "required": false
+      },
+      {
+        "key": "L",
+        "label": "Seguidores conquistados",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "M",
+        "label": "Cliques",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "N",
+        "label": "Leads atribuídos",
+        "type": "number",
+        "required": false
+      }
+    ],
+    "weekly": [
+      {
+        "key": "A",
+        "label": "Semana (início)",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "M",
+        "label": "Melhores conteúdos (e por quê)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "N",
+        "label": "Piores desempenhos (e hipótese)",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "O",
+        "label": "Aprendizados",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "P",
+        "label": "Problemas",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "Q",
+        "label": "Ações corretivas",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "R",
+        "label": "Prioridades da semana seguinte",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "S",
+        "label": "Responsável pelo relatório",
+        "type": "text",
+        "required": false,
+        "options": [
+          "Head de Operações",
+          "CMO",
+          "Roteirista",
+          "Designer",
+          "Growth",
+          "Comercial / SDR"
+        ],
+        "closed": false
+      }
+    ],
+    "goals": [
+      {
+        "key": "month",
+        "label": "Mês",
+        "type": "month",
+        "required": true
+      },
+      {
+        "key": "g26",
+        "label": "Publicações realizadas",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g27",
+        "label": "% de execução do calendário",
+        "type": "percent",
+        "required": false
+      },
+      {
+        "key": "g28",
+        "label": "Seguidores Instagram (fim do mês)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g29",
+        "label": "Seguidores TikTok (fim do mês)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g30",
+        "label": "Inscritos YouTube (fim do mês)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g31",
+        "label": "Alcance + impressões (todas as plataformas)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g32",
+        "label": "Visualizações (todas as plataformas)",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g33",
+        "label": "Leads gerados",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g34",
+        "label": "Leads qualificados",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g35",
+        "label": "Demonstrações",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g36",
+        "label": "Testes gratuitos iniciados",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g37",
+        "label": "Assinaturas conquistadas",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "g38",
+        "label": "Receita recorrente mensal (MRR)",
+        "type": "money",
+        "required": false
+      },
+      {
+        "key": "g39",
+        "label": "Cancelamentos",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "f62",
+        "label": "Seguidores registrados · Instagram",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "f63",
+        "label": "Seguidores registrados · TikTok",
+        "type": "number",
+        "required": false
+      },
+      {
+        "key": "f64",
+        "label": "Seguidores registrados · YouTube",
+        "type": "number",
+        "required": false
+      }
+    ]
+  },
+  "slots": [
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-05",
+    "2026-12-06",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-13",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-19",
+    "2026-12-20",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+    "2026-12-28",
+    "2026-12-29"
+  ]
+}

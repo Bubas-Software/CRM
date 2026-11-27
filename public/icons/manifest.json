@@ -1,0 +1,295 @@
+{
+  "name": "gestivo-crm-icons",
+  "style": "duotone-filled",
+  "framework": "svg",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "overview-grid",
+      "label": "Visão geral",
+      "group": "navigation",
+      "tags": [
+        "dashboard",
+        "summary",
+        "home"
+      ],
+      "component": "OverviewGridIcon"
+    },
+    {
+      "name": "sales-funnel",
+      "label": "Funil comercial",
+      "group": "navigation",
+      "tags": [
+        "leads",
+        "pipeline",
+        "opportunities"
+      ],
+      "component": "SalesFunnelIcon"
+    },
+    {
+      "name": "editorial-calendar",
+      "label": "Calendário editorial",
+      "group": "navigation",
+      "tags": [
+        "content",
+        "publication",
+        "schedule"
+      ],
+      "component": "EditorialCalendarIcon"
+    },
+    {
+      "name": "performance-chart",
+      "label": "Performance",
+      "group": "navigation",
+      "tags": [
+        "analytics",
+        "metrics",
+        "results"
+      ],
+      "component": "PerformanceChartIcon"
+    },
+    {
+      "name": "goal-target",
+      "label": "Metas mensais",
+      "group": "navigation",
+      "tags": [
+        "target",
+        "objective",
+        "goal"
+      ],
+      "component": "GoalTargetIcon"
+    },
+    {
+      "name": "team-access",
+      "label": "Acessos da equipe",
+      "group": "navigation",
+      "tags": [
+        "team",
+        "members",
+        "permissions"
+      ],
+      "component": "TeamAccessIcon"
+    },
+    {
+      "name": "recurring-revenue",
+      "label": "Receita recorrente",
+      "group": "indicators",
+      "tags": [
+        "revenue",
+        "money",
+        "growth",
+        "repeat"
+      ],
+      "component": "RecurringRevenueIcon"
+    },
+    {
+      "name": "empty-inbox",
+      "label": "Caixa de entrada vazia",
+      "group": "empty-states",
+      "tags": [
+        "empty",
+        "no records",
+        "inbox"
+      ],
+      "component": "EmptyInboxIcon"
+    },
+    {
+      "name": "production-board",
+      "label": "Quadro de produção",
+      "group": "navigation",
+      "tags": [
+        "production",
+        "tasks",
+        "workflow"
+      ],
+      "component": "ProductionBoardIcon"
+    },
+    {
+      "name": "weekly-report",
+      "label": "Relatório semanal",
+      "group": "navigation",
+      "tags": [
+        "weekly",
+        "report",
+        "summary"
+      ],
+      "component": "WeeklyReportIcon"
+    },
+    {
+      "name": "contacts",
+      "label": "Contatos",
+      "group": "indicators",
+      "tags": [
+        "leads",
+        "people",
+        "contacts"
+      ],
+      "component": "ContactsIcon"
+    },
+    {
+      "name": "subscription",
+      "label": "Assinaturas",
+      "group": "indicators",
+      "tags": [
+        "subscription",
+        "plan",
+        "new subscription"
+      ],
+      "component": "SubscriptionIcon"
+    },
+    {
+      "name": "views",
+      "label": "Visualizações",
+      "group": "indicators",
+      "tags": [
+        "views",
+        "video",
+        "eye"
+      ],
+      "component": "ViewsIcon"
+    },
+    {
+      "name": "reach",
+      "label": "Alcance",
+      "group": "indicators",
+      "tags": [
+        "reach",
+        "impressions",
+        "broadcast"
+      ],
+      "component": "ReachIcon"
+    },
+    {
+      "name": "interactions",
+      "label": "Interações",
+      "group": "indicators",
+      "tags": [
+        "interactions",
+        "comments",
+        "engagement"
+      ],
+      "component": "InteractionsIcon"
+    },
+    {
+      "name": "follow-up-clock",
+      "label": "Acompanhamento",
+      "group": "indicators",
+      "tags": [
+        "follow-up",
+        "clock",
+        "due"
+      ],
+      "component": "FollowUpClockIcon"
+    },
+    {
+      "name": "completed-check",
+      "label": "Concluído",
+      "group": "indicators",
+      "tags": [
+        "complete",
+        "published",
+        "approved"
+      ],
+      "component": "CompletedCheckIcon"
+    },
+    {
+      "name": "add-record",
+      "label": "Adicionar registro",
+      "group": "actions",
+      "tags": [
+        "create",
+        "new",
+        "add"
+      ],
+      "component": "AddRecordIcon"
+    },
+    {
+      "name": "edit-record",
+      "label": "Editar registro",
+      "group": "actions",
+      "tags": [
+        "edit",
+        "pencil",
+        "update"
+      ],
+      "component": "EditRecordIcon"
+    },
+    {
+      "name": "archive-record",
+      "label": "Arquivar registro",
+      "group": "actions",
+      "tags": [
+        "archive",
+        "box",
+        "record"
+      ],
+      "component": "ArchiveRecordIcon"
+    },
+    {
+      "name": "copy-link",
+      "label": "Copiar link",
+      "group": "actions",
+      "tags": [
+        "copy",
+        "link",
+        "invite"
+      ],
+      "component": "CopyLinkIcon"
+    },
+    {
+      "name": "approve-request",
+      "label": "Aprovar pedido",
+      "group": "actions",
+      "tags": [
+        "approve",
+        "request",
+        "check"
+      ],
+      "component": "ApproveRequestIcon"
+    },
+    {
+      "name": "reject-request",
+      "label": "Recusar pedido",
+      "group": "actions",
+      "tags": [
+        "reject",
+        "request",
+        "close"
+      ],
+      "component": "RejectRequestIcon"
+    },
+    {
+      "name": "board-view",
+      "label": "Visualização em quadro",
+      "group": "actions",
+      "tags": [
+        "board",
+        "kanban",
+        "view"
+      ],
+      "component": "BoardViewIcon"
+    },
+    {
+      "name": "list-view",
+      "label": "Visualização em lista",
+      "group": "actions",
+      "tags": [
+        "list",
+        "rows",
+        "view"
+      ],
+      "component": "ListViewIcon"
+    },
+    {
+      "name": "sign-out",
+      "label": "Sair",
+      "group": "actions",
+      "tags": [
+        "logout",
+        "sign out",
+        "exit"
+      ],
+      "component": "SignOutIcon"
+    }
+  ]
+}

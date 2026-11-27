@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+node_modules/
+data/
+.icon-work/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

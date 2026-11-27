@@ -1,0 +1,1107 @@
+{
+  "package": {
+    "name": "gestivo-crm-icons",
+    "version": "0.1.0"
+  },
+  "framework": "svg",
+  "style": "./icon-style.json",
+  "icons": [
+    {
+      "name": "overview-grid",
+      "label": "Visão geral",
+      "group": "navigation",
+      "tags": [
+        "dashboard",
+        "summary",
+        "home"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6,
+          "y": 6,
+          "width": 4.5,
+          "height": 4.5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 13.5,
+          "y": 6,
+          "width": 4.5,
+          "height": 4.5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6,
+          "y": 13.5,
+          "width": 4.5,
+          "height": 4.5,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 13.5,
+          "y": 13.5,
+          "width": 4.5,
+          "height": 4.5,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "sales-funnel",
+      "label": "Funil comercial",
+      "group": "navigation",
+      "tags": [
+        "leads",
+        "pipeline",
+        "opportunities"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3.5 4h17l-6 7v6.5l-5 3.5V11z"
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6.5,
+          "y": 6,
+          "width": 11,
+          "height": 2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 8.5,
+          "y": 9.5,
+          "width": 7,
+          "height": 2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 13,
+          "width": 4,
+          "height": 2,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "editorial-calendar",
+      "label": "Calendário editorial",
+      "group": "navigation",
+      "tags": [
+        "content",
+        "publication",
+        "schedule"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3.5,
+          "y": 4.5,
+          "width": 17,
+          "height": 16.5,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5,
+          "y": 6.5,
+          "width": 14,
+          "height": 3,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 3,
+          "width": 2.5,
+          "height": 5.5,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 14.5,
+          "y": 3,
+          "width": 2.5,
+          "height": 5.5,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6,
+          "y": 12,
+          "width": 3,
+          "height": 3,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10.5,
+          "y": 12,
+          "width": 3,
+          "height": 3,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 15,
+          "y": 12,
+          "width": 3,
+          "height": 3,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "performance-chart",
+      "label": "Performance",
+      "group": "navigation",
+      "tags": [
+        "analytics",
+        "metrics",
+        "results"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 6,
+          "y": 13,
+          "width": 3,
+          "height": 5,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10.5,
+          "y": 10,
+          "width": 3,
+          "height": 8,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 15,
+          "y": 6.5,
+          "width": 3,
+          "height": 11.5,
+          "rx": 1.2
+        }
+      ]
+    },
+    {
+      "name": "goal-target",
+      "label": "Metas mensais",
+      "group": "navigation",
+      "tags": [
+        "target",
+        "objective",
+        "goal"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 9
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "fillRule": "evenodd",
+          "d": "M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M12 8.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7z"
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 2
+        }
+      ]
+    },
+    {
+      "name": "team-access",
+      "label": "Acessos da equipe",
+      "group": "navigation",
+      "tags": [
+        "team",
+        "members",
+        "permissions"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 8.5,
+          "cy": 8.5,
+          "r": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 15.5,
+          "cy": 8.5,
+          "r": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M4.5 18.5c0-3 1.8-4.8 4-4.8c1.4 0 2.7.7 3.5 1.8c.8-1.1 2.1-1.8 3.5-1.8c2.2 0 4 1.8 4 4.8v1h-15z"
+        }
+      ]
+    },
+    {
+      "name": "recurring-revenue",
+      "label": "Receita recorrente",
+      "group": "indicators",
+      "tags": [
+        "revenue",
+        "money",
+        "growth",
+        "repeat"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 8.5
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M6.8 10.5a6.1 6.1 0 0 1 10.3-3.7",
+          "bar": 2.4
+        },
+        {
+          "tone": "detail",
+          "type": "polygon",
+          "points": "15.2,4.2 20,5.6 16.5,8.9"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M17.2 13.5a6.1 6.1 0 0 1-10.3 3.7",
+          "bar": 2.4
+        },
+        {
+          "tone": "detail",
+          "type": "polygon",
+          "points": "8.8,19.8 4,18.4 7.5,15.1"
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 2.4
+        }
+      ]
+    },
+    {
+      "name": "empty-inbox",
+      "label": "Caixa de entrada vazia",
+      "group": "empty-states",
+      "tags": [
+        "empty",
+        "no records",
+        "inbox"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M3 10.5h5.3l2.1 3h3.2l2.1-3H21v8.8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 8,
+          "y": 6,
+          "width": 8,
+          "height": 2.4,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 16.5,
+          "width": 4,
+          "height": 2,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "production-board",
+      "label": "Quadro de produção",
+      "group": "navigation",
+      "tags": [
+        "production",
+        "tasks",
+        "workflow"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5.5,
+          "y": 5.5,
+          "width": 13,
+          "height": 2.5,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5.5,
+          "y": 10,
+          "width": 3.5,
+          "height": 7,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10.25,
+          "y": 10,
+          "width": 3.5,
+          "height": 9,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 15,
+          "y": 10,
+          "width": 3.5,
+          "height": 5.5,
+          "rx": 1.2
+        }
+      ]
+    },
+    {
+      "name": "weekly-report",
+      "label": "Relatório semanal",
+      "group": "navigation",
+      "tags": [
+        "weekly",
+        "report",
+        "summary"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 4,
+          "y": 2.5,
+          "width": 16,
+          "height": 19,
+          "rx": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 5.5,
+          "width": 10,
+          "height": 2.3,
+          "rx": 1.1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 10,
+          "width": 2.5,
+          "height": 6,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10.75,
+          "y": 12,
+          "width": 2.5,
+          "height": 4,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 14.5,
+          "y": 8.5,
+          "width": 2.5,
+          "height": 7.5,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "contacts",
+      "label": "Contatos",
+      "group": "indicators",
+      "tags": [
+        "leads",
+        "people",
+        "contacts"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 9
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12,
+          "cy": 9,
+          "r": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M6.5 18.5c.4-3 2.2-4.8 5.5-4.8s5.1 1.8 5.5 4.8z"
+        }
+      ]
+    },
+    {
+      "name": "subscription",
+      "label": "Assinaturas",
+      "group": "indicators",
+      "tags": [
+        "subscription",
+        "plan",
+        "new subscription"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 4,
+          "width": 18,
+          "height": 16,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5.5,
+          "y": 6.5,
+          "width": 13,
+          "height": 2.5,
+          "rx": 1.1
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 8,
+          "cy": 14,
+          "r": 2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 11.5,
+          "y": 12.5,
+          "width": 6.5,
+          "height": 2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 11.5,
+          "y": 16,
+          "width": 4.5,
+          "height": 1.8,
+          "rx": 0.9
+        }
+      ]
+    },
+    {
+      "name": "views",
+      "label": "Visualizações",
+      "group": "indicators",
+      "tags": [
+        "views",
+        "video",
+        "eye"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M2.5 12c2.4-4.6 5.6-7 9.5-7s7.1 2.4 9.5 7c-2.4 4.6-5.6 7-9.5 7s-7.1-2.4-9.5-7z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M2.5 12c2.4-4.6 5.6-7 9.5-7s7.1 2.4 9.5 7c-2.4 4.6-5.6 7-9.5 7s-7.1-2.4-9.5-7z"
+        },
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 2.4
+        }
+      ]
+    },
+    {
+      "name": "reach",
+      "label": "Alcance",
+      "group": "indicators",
+      "tags": [
+        "reach",
+        "impressions",
+        "broadcast"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 3.5
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 1.6
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M5.5 8.5a8 8 0 0 0 0 7",
+          "bar": 2.4
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M18.5 8.5a8 8 0 0 1 0 7",
+          "bar": 2.4
+        }
+      ]
+    },
+    {
+      "name": "interactions",
+      "label": "Interações",
+      "group": "indicators",
+      "tags": [
+        "interactions",
+        "comments",
+        "engagement"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M4 5.5h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H9l-4 3v-3.2a3 3 0 0 1-1-2.3z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 9h7a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-2l-3 2v-2h-1a3 3 0 0 1-3-3"
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12.5,
+          "cy": 13,
+          "r": 1
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 16,
+          "cy": 13,
+          "r": 1
+        }
+      ]
+    },
+    {
+      "name": "follow-up-clock",
+      "label": "Acompanhamento",
+      "group": "indicators",
+      "tags": [
+        "follow-up",
+        "clock",
+        "due"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 9
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "fillRule": "evenodd",
+          "d": "M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z M12 7.5a4.5 4.5 0 1 1 0 9a4.5 4.5 0 1 1 0-9z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 6.5v5.8l4 2.4",
+          "bar": 2.6
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 1.2
+        }
+      ]
+    },
+    {
+      "name": "completed-check",
+      "label": "Concluído",
+      "group": "indicators",
+      "tags": [
+        "complete",
+        "published",
+        "approved"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "circle",
+          "cx": 12,
+          "cy": 12,
+          "r": 9
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7.4 12.2l3.1 3.1 6.2-6.4",
+          "bar": 2.6
+        }
+      ]
+    },
+    {
+      "name": "add-record",
+      "label": "Adicionar registro",
+      "group": "actions",
+      "tags": [
+        "create",
+        "new",
+        "add"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 4,
+          "y": 3,
+          "width": 16,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M12 7.5v9m-4.5-4.5h9",
+          "bar": 2.6
+        }
+      ]
+    },
+    {
+      "name": "edit-record",
+      "label": "Editar registro",
+      "group": "actions",
+      "tags": [
+        "edit",
+        "pencil",
+        "update"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3.5,
+          "y": 3,
+          "width": 17,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "polygon",
+          "points": "7,15.5 8.2,11.8 15.8,4.2 19.8,8.2 12.2,15.8 8.5,17z"
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7 19h10",
+          "bar": 2.2
+        }
+      ]
+    },
+    {
+      "name": "archive-record",
+      "label": "Arquivar registro",
+      "group": "actions",
+      "tags": [
+        "archive",
+        "box",
+        "record"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 7,
+          "width": 18,
+          "height": 14,
+          "rx": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 3,
+          "y": 4,
+          "width": 18,
+          "height": 4,
+          "rx": 1.5
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 9,
+          "y": 11,
+          "width": 6,
+          "height": 2.2,
+          "rx": 1.1
+        }
+      ]
+    },
+    {
+      "name": "copy-link",
+      "label": "Copiar link",
+      "group": "actions",
+      "tags": [
+        "copy",
+        "link",
+        "invite"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "path",
+          "d": "M9.5 8.5h-2a4 4 0 0 0 0 8h3a4 4 0 0 0 3.8-2.8",
+          "bar": 2.6
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M14.5 15.5h2a4 4 0 0 0 0-8h-3a4 4 0 0 0-3.8 2.8",
+          "bar": 2.6
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M9.5 12h5",
+          "bar": 2.4
+        }
+      ]
+    },
+    {
+      "name": "approve-request",
+      "label": "Aprovar pedido",
+      "group": "actions",
+      "tags": [
+        "approve",
+        "request",
+        "check"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 4,
+          "y": 2.5,
+          "width": 16,
+          "height": 19,
+          "rx": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 5.5,
+          "width": 10,
+          "height": 2.2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M7.5 14l2.8 2.8 6.5-6.5",
+          "bar": 2.6
+        }
+      ]
+    },
+    {
+      "name": "reject-request",
+      "label": "Recusar pedido",
+      "group": "actions",
+      "tags": [
+        "reject",
+        "request",
+        "close"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 4,
+          "y": 2.5,
+          "width": 16,
+          "height": 19,
+          "rx": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 7,
+          "y": 5.5,
+          "width": 10,
+          "height": 2.2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M8.5 12l7 7m0-7-7 7",
+          "bar": 2.6
+        }
+      ]
+    },
+    {
+      "name": "board-view",
+      "label": "Visualização em quadro",
+      "group": "actions",
+      "tags": [
+        "board",
+        "kanban",
+        "view"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5.5,
+          "y": 5.5,
+          "width": 13,
+          "height": 2.2,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 5.5,
+          "y": 9.5,
+          "width": 5,
+          "height": 8.5,
+          "rx": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 13.5,
+          "y": 9.5,
+          "width": 5,
+          "height": 5.5,
+          "rx": 1.2
+        }
+      ]
+    },
+    {
+      "name": "list-view",
+      "label": "Visualização em lista",
+      "group": "actions",
+      "tags": [
+        "list",
+        "rows",
+        "view"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 18,
+          "height": 18,
+          "rx": 3
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 7,
+          "cy": 8,
+          "r": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 6.8,
+          "width": 8,
+          "height": 2.4,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 7,
+          "cy": 12,
+          "r": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 10.8,
+          "width": 8,
+          "height": 2.4,
+          "rx": 1
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 7,
+          "cy": 16,
+          "r": 1.2
+        },
+        {
+          "tone": "detail",
+          "type": "rect",
+          "x": 10,
+          "y": 14.8,
+          "width": 8,
+          "height": 2.4,
+          "rx": 1
+        }
+      ]
+    },
+    {
+      "name": "sign-out",
+      "label": "Sair",
+      "group": "actions",
+      "tags": [
+        "logout",
+        "sign out",
+        "exit"
+      ],
+      "shapes": [
+        {
+          "tone": "body",
+          "type": "rect",
+          "x": 3,
+          "y": 3,
+          "width": 12,
+          "height": 18,
+          "rx": 2.5
+        },
+        {
+          "tone": "detail",
+          "type": "circle",
+          "cx": 11,
+          "cy": 12,
+          "r": 1.1
+        },
+        {
+          "tone": "detail",
+          "type": "path",
+          "d": "M10 12h10m-4-4 4 4-4 4",
+          "bar": 2.5
+        }
+      ]
+    }
+  ]
+}
