@@ -68,8 +68,22 @@ function securityHeaders(res) {
 
 function sameOrigin(req) {
   // A trusted reverse proxy can rewrite Host while preserving the browser's Origin.
-  return req.headers.origin === publicUrl.origin
-    && (trustedProxy || req.headers.host === publicUrl.host);
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  const valid = origin === publicUrl.origin && (trustedProxy || host === publicUrl.host);
+  const path = new URL(req.url, publicUrl).pathname;
+  if (!valid && req.method === 'POST' && path === '/oauth/authorize') {
+    console.warn('oauth_authorize_origin_rejected', JSON.stringify({
+      expectedOrigin: publicUrl.origin,
+      origin: typeof origin === 'string' ? origin.slice(0, 200) : null,
+      host: typeof host === 'string' ? host.slice(0, 200) : null,
+      fetchSite: typeof req.headers['sec-fetch-site'] === 'string'
+        ? req.headers['sec-fetch-site'].slice(0, 40)
+        : null,
+      trustedProxy,
+    }));
+  }
+  return valid;
 }
 
 function requireBrowserMutation(req, res) {
