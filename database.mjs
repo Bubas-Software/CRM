@@ -23,7 +23,7 @@ export async function migrate() {
     await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
       version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now()
     )`);
-    for (const version of ['001_initial_schema', '002_data_constraints']) {
+    for (const version of ['001_initial_schema', '002_data_constraints', '003_mcp_oauth']) {
       const applied = await client.query('SELECT 1 FROM schema_migrations WHERE version = $1', [version]);
       if (applied.rowCount) continue;
       const migration = readFileSync(resolve(directory, `migrations/${version}.sql`), 'utf8');

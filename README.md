@@ -34,6 +34,32 @@ Ao aprovar, o sistema cria uma conta pendente e mostra um link de ativação de 
 
 As senhas são armazenadas com scrypt. Os navegadores recebem sessões aleatórias em cookies `HttpOnly` e `SameSite=Strict`; sessões expiram em sete dias e podem ser revogadas ao suspender um usuário.
 
+## Conexão MCP para ChatGPT e Claude
+
+O CRM oferece um servidor MCP remoto em `/mcp`, no mesmo serviço Node.js e no mesmo PostgreSQL da aplicação. O endpoint é habilitado por `CRM_MCP_ENABLED=1`; ele vem desabilitado no exemplo de produção até que a publicação e a configuração dos conectores sejam feitas. Em produção, use o domínio HTTPS na porta 443.
+
+O OAuth usa as contas existentes do CRM e exige autorização individual. Os tokens de acesso, tokens de renovação e códigos de autorização são guardados somente como hashes. O cliente OAuth registra-se automaticamente, mas o cadastro aceita apenas os retornos HTTPS oficiais do ChatGPT e Claude. O usuário autentica a própria conta e concede `crm:read`; para permitir alterações, também autoriza `crm:write`. Suspender uma conta revoga seus tokens MCP.
+
+Ferramentas de leitura disponíveis:
+
+- `crm_perfil`: identifica a conta conectada;
+- `crm_listar_leads` e `crm_obter_lead`;
+- `crm_consultar_calendario`;
+- `crm_consultar_producao`;
+- `crm_consultar_performance`;
+- `crm_consultar_metas`;
+- `crm_consultar_relatorios_semanais`.
+
+As consultas aplicam o `company_id` do token autenticado, excluem registros arquivados e limitam as páginas a 50 resultados. As chamadas ficam registradas em `mcp_audit_events`, sem guardar os argumentos nem o conteúdo dos registros.
+
+Com `crm:write`, cada módulo também expõe ferramentas para criar, atualizar parcialmente e arquivar registros: `crm_criar_*`, `crm_atualizar_*` e `crm_arquivar_*`, para leads, calendário, produção, desempenho, metas mensais e relatórios semanais. As alterações passam pela mesma validação usada pela aplicação. Em atualizações, campos omitidos são preservados; envie uma string vazia para limpar um campo opcional. Arquivar é uma operação lógica que mantém o histórico. As ferramentas não aceitam `company_id`; o servidor usa a empresa vinculada ao token.
+
+O MCP opera nos registros do CRM. Ele não gerencia usuários, convites, cobrança nem expõe acesso direto ao banco de dados.
+
+Para conectar o **ChatGPT**, adicione um servidor MCP personalizado com a URL `https://crm-gestivo.bubassoftware.com.br/mcp` e autenticação OAuth. Para conectar o **Claude**, use a mesma URL e selecione o cadastro automático do cliente OAuth. Em ambos, entre com a conta de usuário do CRM e aprove os escopos solicitados. Conexões já autorizadas apenas para `crm:read` precisam ser reconectadas ou reautorizadas para receber as ferramentas de escrita.
+
+No servidor da VPS, configure `CRM_MCP_ENABLED=1` no `.env` privado para publicar o endpoint e reinicie o serviço. O banco continua interno à aplicação, sem expor a porta PostgreSQL à internet. Para desligar toda a integração, volte a variável para `0`.
+
 ## CRM
 
 - **Funil comercial:** quadro e lista, qualificação, demonstrações, testes, follow-ups, assinaturas e cancelamentos.

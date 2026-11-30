@@ -5,6 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool, migrate, ensureCompany } from './database.mjs';
+import { createOAuthHandler } from './oauth.mjs';
+import { createMcpHandler } from './mcp.mjs';
 const scryptAsync = promisify(scrypt);
 const directory = dirname(fileURLToPath(import.meta.url));
 const { fields } = JSON.parse(readFileSync(resolve(directory, 'public/schema.json'), 'utf8'));
@@ -25,6 +27,7 @@ const assets = {
   '/app.js': ['app.js', 'text/javascript'],
   '/metrics.js': ['metrics.js', 'text/javascript'],
   '/schema.json': ['schema.json', 'application/json'],
+  '/oauth.css': ['oauth.css', 'text/css'],
   '/logo.png': ['logo.png', 'image/png'],
   '/logo-dark.png': ['logo-dark.png', 'image/png'],
   '/symbol.png': ['symbol.png', 'image/png'],
@@ -210,6 +213,31 @@ async function sessionFor(req) {
   return result.rows[0] || null;
 }
 
+async function authenticateUser(emailValue, passwordValue) {
+  let email = '';
+  try { email = cleanEmail(emailValue); } catch { /* Keep the same verification cost for malformed e-mails. */ }
+  const password = typeof passwordValue === 'string' ? passwordValue : '';
+  const result = email
+    ? await pool.query(`SELECT id, company_id, email, name, role, status, password_hash
+        FROM users WHERE email = $1 LIMIT 1`, [email])
+    : { rows: [] };
+  const user = result.rows[0];
+  const [algorithm, cost, blockSize, parallelization, encodedSalt, encodedHash] = (user?.password_hash || '').split('$');
+  const validHash = algorithm === 'scrypt' && cost === '16384' && blockSize === '8' && parallelization === '1';
+  const salt = validHash ? Buffer.from(encodedSalt, 'base64url') : dummySalt;
+  const expected = validHash ? Buffer.from(encodedHash, 'base64url') : dummyPasswordHash;
+  const actual = await scryptAsync(password.slice(0, 512), salt, 64);
+  const verified = actual.length === expected.length && timingSafeEqual(actual, expected);
+  if (!user || !verified || user.status !== 'active') return null;
+  return {
+    user_id: user.id,
+    company_id: user.company_id,
+    role: user.role,
+    name: user.name,
+    email: user.email,
+  };
+}
+
 async function requireSession(req, res, adminOnly = false) {
   const user = await sessionFor(req);
   if (!user) {
@@ -271,20 +299,12 @@ async function login(req, res) {
   const body = await readJson(req);
   const email = cleanEmail(body.email);
   const password = typeof body.password === 'string' ? body.password : '';
-  const result = await pool.query(`SELECT id, company_id, email, name, role, status, password_hash
-    FROM users WHERE email = $1 LIMIT 1`, [email]);
-  const user = result.rows[0];
-  const [algorithm, cost, blockSize, parallelization, encodedSalt, encodedHash] = (user?.password_hash || '').split('$');
-  const validHash = algorithm === 'scrypt' && cost === '16384' && blockSize === '8' && parallelization === '1';
-  const salt = validHash ? Buffer.from(encodedSalt, 'base64url') : dummySalt;
-  const expected = validHash ? Buffer.from(encodedHash, 'base64url') : dummyPasswordHash;
-  const actual = await scryptAsync(password.slice(0, 512), salt, 64);
-  const verified = actual.length === expected.length && timingSafeEqual(actual, expected);
-  if (!user || !verified || user.status !== 'active') return json(res, 401, { error: 'E-mail ou senha inválidos.' });
+  const user = await authenticateUser(email, password);
+  if (!user) return json(res, 401, { error: 'E-mail ou senha inválidos.' });
   const token = randomBytes(32).toString('base64url');
   await pool.query(`INSERT INTO sessions (token_hash, user_id, company_id, expires_at)
-    VALUES ($1, $2, $3, now() + ($4::int * interval '1 day'))`, [tokenHash(token), user.id, user.company_id, sessionDays]);
-  json(res, 200, { user: { id: user.id, name: user.name, email: user.email, role: user.role } }, {
+    VALUES ($1, $2, $3, now() + ($4::int * interval '1 day'))`, [tokenHash(token), user.user_id, user.company_id, sessionDays]);
+  json(res, 200, { user: { id: user.user_id, name: user.name, email: user.email, role: user.role } }, {
     'Set-Cookie': `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sessionDays * 86400}${publicUrl.protocol === 'https:' ? '; Secure' : ''}`,
   });
 }
@@ -400,6 +420,8 @@ async function adminUsers(req, res, user, action, id) {
       WHERE id = $1 AND company_id = $2 AND role = 'member' AND status = 'active'`, [id, user.company_id]);
     if (!result.rowCount) return json(res, 404, { error: 'Usuário não encontrado.' });
     await pool.query('DELETE FROM sessions WHERE user_id = $1 AND company_id = $2', [id, user.company_id]);
+    await pool.query(`UPDATE mcp_oauth_tokens SET revoked_at = now(), updated_at = now()
+      WHERE user_id = $1 AND company_id = $2 AND revoked_at IS NULL`, [id, user.company_id]);
     return json(res, 200, {});
   }
   if (action === 'enable') {
@@ -422,10 +444,28 @@ function methodNotAllowed(res) {
   return json(res, 405, { error: 'Método indisponível.' });
 }
 
+const oauth = createOAuthHandler({
+  pool,
+  publicUrl,
+  sessionFor,
+  authenticateUser,
+  tokenHash,
+  allowAttempt,
+  sameOrigin,
+  readJson,
+  transaction,
+  enabled: process.env.CRM_MCP_ENABLED === '1',
+});
+const mcp = createMcpHandler({ pool, fields, validate, transaction });
+
 async function handle(req, res) {
   securityHeaders(res);
   const pathname = new URL(req.url, publicUrl).pathname;
   if (req.headers.host !== publicUrl.host) return json(res, 400, { error: 'Endereço inválido.' });
+
+  const oauthResult = await oauth.handle(req, res, pathname);
+  if (oauthResult === true || oauthResult?.authenticated === false) return;
+  if (oauthResult?.authenticated) return mcp.handle(req, res, oauthResult.auth);
 
   if (req.method === 'GET' && Object.hasOwn(files, pathname)) {
     const [body, type] = files[pathname];
