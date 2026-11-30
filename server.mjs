@@ -67,7 +67,9 @@ function securityHeaders(res) {
 }
 
 function sameOrigin(req) {
-  return req.headers.origin === publicUrl.origin && req.headers.host === publicUrl.host;
+  // A trusted reverse proxy can rewrite Host while preserving the browser's Origin.
+  return req.headers.origin === publicUrl.origin
+    && (trustedProxy || req.headers.host === publicUrl.host);
 }
 
 function requireBrowserMutation(req, res) {
