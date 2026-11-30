@@ -40,6 +40,8 @@ O CRM oferece um servidor MCP remoto em `/mcp`, no mesmo serviço Node.js e no m
 
 O OAuth usa as contas existentes do CRM e exige autorização individual. Os tokens de acesso, tokens de renovação e códigos de autorização são guardados somente como hashes. O cliente OAuth registra-se automaticamente, mas o cadastro aceita apenas os retornos HTTPS oficiais do ChatGPT e Claude. O usuário autentica a própria conta e concede `crm:read`; para permitir alterações, também autoriza `crm:write`. Suspender uma conta revoga seus tokens MCP.
 
+O formulário de autorização valida o `Origin` HTTPS contra `CRM_PUBLIC_URL`. Com `CRM_TRUST_PROXY=1`, o `Host` recebido pelo Node não é usado nessa checagem, pois o proxy reverso confiável pode reescrevê-lo.
+
 Ferramentas de leitura disponíveis:
 
 - `crm_perfil`: identifica a conta conectada;
