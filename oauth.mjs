@@ -246,10 +246,11 @@ export function createOAuthHandler({
   }
 
   async function authorizePost(req, res) {
-    // Some embedded browsers omit Origin on a same-origin HTML form POST.
+    // Some embedded browsers send an opaque Origin value for a same-origin form POST.
     // This exception is limited to the public host and the browser's same-origin
     // Fetch Metadata signal; the per-flow CSRF token is still checked below.
-    const sameOriginFormFallback = !req.headers.origin
+    const originIsOpaque = !req.headers.origin || req.headers.origin === 'null';
+    const sameOriginFormFallback = originIsOpaque
       && req.headers['sec-fetch-site'] === 'same-origin'
       && req.headers.host === publicUrl.host;
     if (!sameOriginFormFallback && !sameOrigin(req)) {
