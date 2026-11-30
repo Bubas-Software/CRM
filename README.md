@@ -36,9 +36,43 @@ As senhas são armazenadas com scrypt. Os navegadores recebem sessões aleatóri
 
 ## Conexão MCP para ChatGPT e Claude
 
+### Usar MCP local no Windows
+
+O adaptador em local-mcp/ permite usar o CRM no ChatGPT Desktop e no Claude Desktop. Ele roda por stdio no computador, autentica no endpoint HTTPS da VPS por OAuth com PKCE e encaminha as chamadas ao servidor remoto. Não acessa diretamente o PostgreSQL. Tokens e catálogo de ferramentas ficam protegidos pelo Windows DPAPI em %LOCALAPPDATA%\Gestivo\CRM MCP; os perfis ChatGPT e Claude guardam autorizações independentes.
+
+Antes do primeiro login local, publique na VPS a atualização de oauth.mjs, que libera somente os callbacks locais fixos em 127.0.0.1 para o cliente Gestivo. O serviço também precisa estar com CRM_MCP_ENABLED=1. Sem essa versão no servidor, o CRM rejeitará o callback local durante o cadastro OAuth.
+
+Instale as dependências, autorize os dois perfis no navegador e gere o executável autocontido do plugin ChatGPT:
+
+       npm ci
+       npm run mcp:login -- --profile=chatgpt
+       npm run mcp:login -- --profile=claude
+       npm run mcp:build-plugin
+
+Os dois comandos de login pedem autenticação e consentimento na conta do CRM. A autorização solicita leitura, escrita e renovação de acesso. Para substituir uma autorização anterior, acrescente --reauthorize ao comando do perfil, por exemplo:
+
+       npm run mcp:login -- --profile=chatgpt --reauthorize
+
+No ChatGPT Desktop para Windows, abra a pasta raiz deste repositório `CRM`, atualize a lista de Plugins e instale **Gestivo CRM Local** na fonte local **Gestivo**. O pacote em `plugins/gestivo-crm-local` executa um bundle autocontido; `mcp:build-plugin` atualiza o servidor empacotado após mudanças no adaptador. Esse plugin local funciona no desktop.
+
+No Claude Desktop, coloque o bloco abaixo em `claude_desktop_config.json`, ajustando o caminho e mantendo o perfil `claude`:
+
+       {
+         "mcpServers": {
+           "gestivo-crm": {
+             "command": "node",
+             "args": ["C:\\caminho\\CRM\\local-mcp\\server.mjs", "--profile=claude"]
+           }
+         }
+       }
+
+A configuração do Claude deve apontar para a cópia local do projeto onde `npm ci` foi executado. O serviço da VPS precisa estar com `CRM_MCP_ENABLED=1`, e a atualização do `oauth.mjs` desta versão precisa estar publicada antes dos logins locais, pois ela permite os retornos OAuth em `127.0.0.1`.
+
+O MCP local só funciona enquanto o computador e o aplicativo desktop estiverem ativos; não atende ChatGPT web ou mobile. Após alterações na lista de ferramentas remota, atualize o catálogo executando novamente mcp:login para cada perfil. Feche o aplicativo desktop antes de usar --reauthorize para liberar a porta de retorno local. Fechar e reabrir a conexão do aplicativo atualiza as ferramentas locais.
+
 O CRM oferece um servidor MCP remoto em `/mcp`, no mesmo serviço Node.js e no mesmo PostgreSQL da aplicação. O endpoint é habilitado por `CRM_MCP_ENABLED=1`; ele vem desabilitado no exemplo de produção até que a publicação e a configuração dos conectores sejam feitas. Em produção, use o domínio HTTPS na porta 443.
 
-O OAuth usa as contas existentes do CRM e exige autorização individual. Os tokens de acesso, tokens de renovação e códigos de autorização são guardados somente como hashes. O cliente OAuth registra-se automaticamente, mas o cadastro aceita apenas os retornos HTTPS oficiais do ChatGPT e Claude. O usuário autentica a própria conta e concede `crm:read`; para permitir alterações, também autoriza `crm:write`. Suspender uma conta revoga seus tokens MCP.
+O OAuth usa as contas existentes do CRM e exige autorização individual. Tokens de acesso, tokens de renovação e códigos de autorização são guardados somente como hashes no servidor. Clientes remotos registram callbacks HTTPS oficiais do ChatGPT ou Claude. O adaptador local registra um callback HTTP somente em 127.0.0.1, porta alta fixa, protegido por PKCE. O usuário autentica a própria conta e concede crm:read; para permitir alterações, também autoriza crm:write. Suspender uma conta revoga seus tokens MCP.
 
 O formulário de autorização valida o `Origin` HTTPS contra `CRM_PUBLIC_URL`. Com `CRM_TRUST_PROXY=1`, o `Host` recebido pelo Node não é usado nessa checagem, pois o proxy reverso confiável pode reescrevê-lo.
 
@@ -58,7 +92,7 @@ Com `crm:write`, cada módulo também expõe ferramentas para criar, atualizar p
 
 O MCP opera nos registros do CRM. Ele não gerencia usuários, convites, cobrança nem expõe acesso direto ao banco de dados.
 
-Para conectar o **ChatGPT**, adicione um servidor MCP personalizado com a URL `https://crm-gestivo.bubassoftware.com.br/mcp` e autenticação OAuth. Para conectar o **Claude**, use a mesma URL e selecione o cadastro automático do cliente OAuth. Em ambos, entre com a conta de usuário do CRM e aprove os escopos solicitados. Conexões já autorizadas apenas para `crm:read` precisam ser reconectadas ou reautorizadas para receber as ferramentas de escrita.
+Para conexão remota MCP, clientes ChatGPT compatíveis com servidores personalizados e Claude usam https://crm-gestivo.bubassoftware.com.br/mcp com OAuth. No ChatGPT Plus, use o adaptador local do Windows descrito acima no ChatGPT Desktop. Em cada cliente, entre com a conta do CRM e aprove os escopos solicitados. Conexões autorizadas somente para crm:read precisam ser reautorizadas para receber as ferramentas de escrita.
 
 No servidor da VPS, configure `CRM_MCP_ENABLED=1` no `.env` privado para publicar o endpoint e reinicie o serviço. O banco continua interno à aplicação, sem expor a porta PostgreSQL à internet. Para desligar toda a integração, volte a variável para `0`.
 

@@ -20,15 +20,30 @@ function escapeHtml(value) {
 
 function isSafeRedirectUri(value) {
   if (typeof value !== 'string' || value.length > 1000) return false;
-  return value === 'https://chatgpt.com/connector_platform_oauth_redirect'
+  if (value === 'https://chatgpt.com/connector_platform_oauth_redirect'
     || /^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]{1,120}$/u.test(value)
-    || value === 'https://claude.ai/api/mcp/auth_callback';
+    || value === 'https://claude.ai/api/mcp/auth_callback') return true;
+
+  try {
+    const callback = new URL(value);
+    const port = Number(callback.port);
+    return callback.protocol === 'http:'
+      && callback.hostname === '127.0.0.1'
+      && callback.pathname === '/oauth/callback'
+      && value === callback.href
+      && port >= 1024 && port <= 65535
+      && !callback.username && !callback.password
+      && !callback.search && !callback.hash;
+  } catch {
+    return false;
+  }
 }
 
 function displayClientName(redirectUri) {
   const hostname = new URL(redirectUri).hostname;
   if (hostname === 'chatgpt.com') return 'ChatGPT';
   if (hostname === 'claude.ai') return 'Claude';
+  if (hostname === '127.0.0.1') return 'Gestivo CRM local';
   return 'Aplicativo MCP';
 }
 

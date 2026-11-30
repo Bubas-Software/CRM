@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gestivo-crm-local",
+  "version": "1.0.0",
+  "description": "Consulte e atualize leads, calendário, produção, desempenho e metas do Gestivo CRM.",
+  "author": {
+    "name": "Bubas Software",
+    "url": "https://bubassoftware.com.br"
+  },
+  "repository": "https://github.com/Bubas-Software/CRM",
+  "license": "UNLICENSED"
+}
