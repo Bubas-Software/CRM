@@ -11,9 +11,11 @@ const pages = {
   access:['Acessos','team-access']
 };
 const main = document.querySelector('main'), nav = document.querySelector('nav'), sidebarToggle = document.querySelector('#sidebar-toggle');
-const dialog = document.querySelector('dialog'), form = document.querySelector('form'), notice = document.querySelector('#notice');
+const dialog = document.querySelector('#editor'), detailsDialog = document.querySelector('#record-details');
+const detailsContent = document.querySelector('#record-details-content');
+const form = document.querySelector('#record-form'), notice = document.querySelector('#notice');
 const monthNow = today().slice(0,7);
-let month = monthNow, week = monday(today()), filter = '', search = '', leadView = 'board', records = [], editing;
+let month = monthNow, week = monday(today()), filter = '', search = '', leadView = 'board', productionView = 'list', records = [], editing;
 let appReady = false, noticeTimer, authUser = null, authMode = 'login', activationToken = '';
 let accessRequests = [], users = [], inviteLink = '', authFeedback = '';
 const sidebarPreference = 'gestivo-sidebar-collapsed';
@@ -122,13 +124,76 @@ function calendar(all) {
     empty('Nenhuma publicação encontrada','Cadastre uma publicação ou escolha uma das datas da planilha.',button('Nova publicação','new',true,'add-record'))))+
     (presets.length?section('Datas do planejamento original','Selecione uma data para adicionar uma publicação.','<div class="slots">'+presets.map(day=>button(dayLabel(day),'date:'+day)).join('')+'</div>'):'');
 }
+function productionViewToggle() {
+  return '<div class="switch production-view-switch" role="group" aria-label="Formato de visualização da produção">'+
+    [['list','Lista','list-view'],['calendar','Calendário','editorial-calendar']].map(([value,label,iconName])=>
+      '<button type="button" class="'+(productionView===value?'primary':'button')+' has-icon" data-action="production-view:'+value+'" aria-pressed="'+(productionView===value)+'">'+icon(iconName,16)+esc(label)+'</button>'
+    ).join('')+'</div>';
+}
+function taskDates(record) {
+  const {F:start,G:due}=record.data;
+  if (start&&due&&start!==due) return [{date:start,label:'Início'},{date:due,label:'Prazo'}];
+  const date=due||start;
+  return date?[{date,label:start&&due?'Início e prazo':due?'Prazo':'Início'}]:[];
+}
+function monthTitle(value) {
+  const [year,number]=value.split('-').map(Number);
+  const label=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,number-1,1)));
+  return label.replace(/^\p{L}/u,character=>character.toLocaleUpperCase('pt-BR'));
+}
+function productionTaskTone(record) {
+  if (closedTask(record.data)) return 'is-complete';
+  if (record.data.H==='Alta') return 'is-high-priority';
+  if (['Em produção','Em revisão'].includes(record.data.I)) return 'is-active';
+  return '';
+}
+function productionCalendar(rows) {
+  const [year,number]=month.split('-').map(Number);
+  const count=new Date(Date.UTC(year,number,0)).getUTCDate();
+  const firstOffset=(new Date(Date.UTC(year,number-1,1)).getUTCDay()+6)%7;
+  const weekdays=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const dated=rows.filter(record=>taskDates(record).some(point=>point.date.startsWith(month)));
+  const unscheduled=rows.filter(record=>!record.data.G&&!record.data.F);
+  const byDate=new Map();
+  for (const record of dated) {
+    for (const point of taskDates(record)) {
+      if (!point.date.startsWith(month)) continue;
+      if (!byDate.has(point.date)) byDate.set(point.date,[]);
+      byDate.get(point.date).push({record,milestone:point.label});
+    }
+  }
+  const spacers=Array.from({length:firstOffset},()=>'<div class="production-day-spacer" aria-hidden="true"></div>').join('');
+  const days=Array.from({length:count},(_,index)=>{
+    const date=month+'-'+String(index+1).padStart(2,'0');
+    const items=(byDate.get(date)||[]).map(({record,milestone})=>{
+      const {A,B,E,G,H,I}=record.data;
+      const due=G?dayLabel(G):'Sem prazo';
+      return '<button type="button" class="production-event '+productionTaskTone(record)+'" data-action="task-detail:'+esc(record.id)+'" aria-label="Abrir tarefa: '+esc(B)+'; '+esc(milestone)+'; prazo '+esc(due)+'">'+
+        '<strong>'+esc(B||'Tarefa sem título')+'</strong><span>'+esc(A||'Sem etapa')+(E?' · '+esc(E):'')+'</span><small>'+esc(milestone)+(I?' · '+esc(I):'')+(H?' · '+esc(H):'')+'</small></button>';
+    }).join('');
+    return '<article class="production-day'+(date===today()?' is-today':'')+'" aria-label="'+esc(dayLabel(date))+'"><div class="production-day-head"><time datetime="'+date+'">'+String(index+1).padStart(2,'0')+'</time><span>'+((byDate.get(date)||[]).length||'')+'</span></div><div class="production-day-items">'+items+'</div></article>';
+  }).join('');
+  const used=(firstOffset+count)%7;
+  const trailing=used?Array.from({length:7-used},()=>'<div class="production-day-spacer" aria-hidden="true"></div>').join(''):'';
+  const monthNavigation='<div class="production-month-nav"><button type="button" class="button" data-action="production-month:-1" aria-label="Mês anterior">‹</button><button type="button" class="button" data-action="production-month:today">Hoje</button><button type="button" class="button" data-action="production-month:1" aria-label="Próximo mês">›</button></div>';
+  const calendarMarkup='<div class="production-calendar-wrap"><div class="production-weekdays">'+weekdays.map(day=>'<span>'+day+'</span>').join('')+'</div><div class="production-calendar-grid">'+spacers+days+trailing+'</div></div>'+
+    (dated.length?'':'<p class="calendar-note">Nenhuma tarefa com início ou prazo neste mês.</p>');
+  const noDateMarkup=unscheduled.length?section('Sem data definida',unscheduled.length+' tarefas',
+    '<div class="unscheduled-tasks">'+unscheduled.map(record=>'<button type="button" class="unscheduled-task" data-action="task-detail:'+esc(record.id)+'"><strong>'+esc(record.data.B||'Tarefa sem título')+'</strong><span>'+esc(record.data.A||'Sem etapa')+' · '+esc(record.data.I||'Sem status')+'</span></button>').join('')+'</div>'):'';
+  return section('Calendário de produção',monthTitle(month),calendarMarkup,monthNavigation)+noDateMarkup;
+}
+function productionList(rows) {
+  if (!rows.length) return empty('Nenhuma tarefa encontrada','Adicione uma pauta, roteiro ou outra tarefa de produção.',button('Nova tarefa','new',true,'add-record'));
+  return '<div class="table-wrap"><table><thead><tr>'+['Tarefa','Etapa','Responsável','Prazo','Prioridade','Status','Situação','Ação'].map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({id,data:record})=>
+    '<tr class="production-row" data-action="task-detail:'+esc(id)+'"><td><button type="button" class="task-title-button" data-action="task-detail:'+esc(id)+'">'+safe(record.B)+'</button></td><td>'+safe(record.A)+'</td><td>'+safe(record.E)+'</td><td>'+dayLabel(record.G)+'</td><td>'+safe(record.H)+'</td><td>'+status(record.I)+'</td><td>'+status(closedTask(record)?'Concluído':deadline(record.G))+'</td><td>'+editButton(id)+'</td></tr>'
+  ).join('')+'</tbody></table></div>';
+}
 function production(all) {
   const rows=group('production').filter(r=>isFiltered(r) && (!filter||r.data.A===filter)).sort((a,b)=>(a.data.G||'9999').localeCompare(b.data.G||'9999'));
   const opened=all.production.filter(r=>!closedTask(r));
   return cards([['Tarefas abertas',opened.length],['Em atraso',opened.filter(r=>r.G&&r.G<today()).length],['Vencem hoje',opened.filter(r=>r.G===today()).length],['Concluídas',all.production.length-opened.length]])+
-    toolbar('production','A','Todas as etapas')+section('Tarefas de produção',rows.length+' registros',table(['Tarefa','Etapa','Responsável','Prazo','Prioridade','Status','Situação','Ação'],
-    rows.map(({id,data:r})=>[safe(r.B),safe(r.A),safe(r.E),dayLabel(r.G),safe(r.H),status(r.I),status(closedTask(r)?'Concluído':deadline(r.G)),editButton(id)]),
-    empty('Nenhuma tarefa encontrada','Adicione uma pauta, roteiro ou outra tarefa de produção.',button('Nova tarefa','new',true,'add-record'))));
+    toolbar('production','A','Todas as etapas',productionViewToggle())+
+    (productionView==='calendar'?productionCalendar(rows):section('Tarefas de produção',rows.length+' registros',productionList(rows)));
 }
 function media() {
   const rows=group('performance').filter(r=>r.data.A.startsWith(month)&&isFiltered(r)&&(!filter||r.data.Z===filter));
@@ -218,7 +283,7 @@ function render() {
   document.querySelector('#breadcrumb').textContent='Workspace  /  '+title;
   document.title=title+' · Gestivo';
   document.querySelector('.topbar').innerHTML='<div id="breadcrumb">Workspace  /  '+esc(title)+'</div><div class="account"><span>'+esc(authUser.name)+' <small>'+(authUser.role==='admin'?'Administrador':'Equipe')+'</small></span>'+button('Sair','logout',false,'sign-out')+'</div>';
-  const control=['overview','calendar','performance','goals'].includes(key)?monthControl:key==='weekly'?'<label class="period">Semana de <input id="week" type="date" value="'+week+'"></label>':'';
+  const control=['overview','calendar','performance','goals'].includes(key)||(key==='production'&&productionView==='calendar')?monthControl:key==='weekly'?'<label class="period">Semana de <input id="week" type="date" value="'+week+'"></label>':'';
   main.innerHTML='<div class="page-head"><div><h1>'+title+'</h1></div><div class="page-actions">'+control+(action?button(action,'new',true,'add-record'):'')+'</div></div>'+(key==='access'?adminAccess():views[key](data()));
   if (control.includes('id="month"')) document.querySelector('#month').value=month;
 }
@@ -236,7 +301,7 @@ function openEditor(kind, record, overrides={}) {
   };
   editing={kind,id:record?.id};
   const values={...defaults[kind],...record?.data,...overrides};
-  const title=kind==='goals'?'Metas e seguidores':kind==='weekly'?'Análise semanal':record?'Editar registro':pages[kind][3];
+  const title=kind==='goals'?'Metas e seguidores':kind==='weekly'?'Análise semanal':record?(kind==='production'?'Editar tarefa':'Editar registro'):(pages[kind][2]||'Novo registro');
   form.innerHTML='<header><div><h2 id="dialog-title">'+esc(title)+'</h2><p>Campos com * são obrigatórios.</p></div>'+button('Fechar','close')+'</header><div class="form-grid">'+fields[kind].map(field=>{
     const {key,label,type,required,options,closed}=field;
     const value=values[key]||'', requiredAttr=required?' required':'';
@@ -253,6 +318,19 @@ function openEditor(kind, record, overrides={}) {
     return '<label '+(type==='textarea'?'class="wide" ':'')+'for="field-'+key+'">'+esc(label)+(required?' *':'')+input+'</label>';
   }).join('')+'</div><footer><p id="form-error" role="alert"></p><div>'+(record?button('Arquivar','archive',false,'archive-record'):'')+'<button type="submit" class="primary">Salvar registro</button></div></footer>';
   dialog.showModal();
+}
+function openTaskDetail(id) {
+  const record=records.find(item=>item.id===id&&item.kind==='production');
+  if (!record) return;
+  const task=record.data;
+  const briefing=task.M||task.L||'';
+  const detail=(label,value)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value||'—')+'</dd></div>';
+  detailsContent.innerHTML='<header><div><p class="task-detail-kicker">Produção · '+esc(task.A||'Tarefa')+'</p><h2 id="record-details-title">'+esc(task.B||'Tarefa sem título')+'</h2><p>'+esc(task.C||'Sem conteúdo relacionado')+'</p></div>'+button('Fechar','close-details')+'</header><div class="task-detail-body">'+
+    '<div class="task-detail-badges">'+status(task.I||'Sem status')+status(task.H||'Sem prioridade')+status(task.G?deadline(task.G):'Sem prazo')+'</div>'+
+    '<section class="task-briefing"><h3>Briefing / roteiro</h3><p>'+(briefing?esc(briefing):'Nenhum briefing registrado. Use “Editar tarefa” para adicionar contexto, roteiro ou instruções.')+'</p></section>'+
+    '<section class="task-detail-section"><h3>Detalhes da tarefa</h3><dl class="task-detail-grid">'+detail('Etapa',task.A)+detail('Conteúdo relacionado',task.C)+detail('Plataforma',task.D)+detail('Responsável',task.E)+detail('Início',task.F?dayLabel(task.F):'—')+detail('Prazo',task.G?dayLabel(task.G):'—')+detail('Dependências',task.J)+detail('Critério de conclusão',task.K)+(task.M?detail('Observações',task.L):'')+'</dl></section>'+
+    '<footer><button type="button" class="primary has-icon" data-action="task-edit:'+esc(record.id)+'">'+icon('edit-record',16)+'Editar tarefa</button></footer></div>';
+  detailsDialog.showModal();
 }
 async function api(path,options={}) {
   const method=(options.method||'GET').toUpperCase();
@@ -370,6 +448,7 @@ async function save(event) {
   }
 }
 form.addEventListener('submit',save);
+detailsDialog.addEventListener('click',event=>{ if (event.target===detailsDialog) detailsDialog.close(); });
 main.addEventListener('submit',event=>{
   if (event.target.id==='public-auth') submitAuth(event);
 });
@@ -432,12 +511,20 @@ document.addEventListener('click',async event=>{
   }
   if (action==='new') openEditor(page());
   if (action==='date') openEditor('calendar',null,{A:value});
+  if (action==='task-detail') openTaskDetail(value);
+  if (action==='task-edit') {
+    const record=records.find(item=>item.id===value&&item.kind==='production');
+    detailsDialog.close();
+    if (record) openEditor('production',record);
+  }
   if (action==='edit') {
     const record=records.find(r=>r.id===value);
     if (record) openEditor(record.kind,record);
   }
   if (action==='close') dialog.close();
+  if (action==='close-details') detailsDialog.close();
   if (action==='board'||action==='list') { leadView=action; render(); }
+  if (action==='production-view') { productionView=value; render(); }
   if (action==='archive' && confirm('Arquivar este registro? Ele sairá das listas e dos indicadores.')) {
     const {kind,id}=editing;
     target.disabled=true;
@@ -449,6 +536,10 @@ document.addEventListener('click',async event=>{
       announce('Registro arquivado.');
     } catch(error) { form.querySelector('#form-error').textContent=error.message; }
     finally { target.disabled=false; }
+  }
+  if (action==='production-month') {
+    month=value==='today'?monthNow:shiftMonth(month,Number(value));
+    render();
   }
 });
 main.addEventListener('change',event=>{
