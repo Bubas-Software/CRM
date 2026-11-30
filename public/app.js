@@ -10,12 +10,13 @@ const pages = {
   weekly:['Relatório semanal','weekly-report'],
   access:['Acessos','team-access']
 };
-const main = document.querySelector('main'), nav = document.querySelector('nav'), sidebarToggle = document.querySelector('#sidebar-toggle');
+const main = document.querySelector('main'), nav = document.querySelector('nav'), sidebarToggle = document.querySelector('#sidebar-toggle'), mobileNavToggle = document.querySelector('#mobile-nav-toggle');
 const dialog = document.querySelector('#editor'), detailsDialog = document.querySelector('#record-details');
 const detailsContent = document.querySelector('#record-details-content');
 const form = document.querySelector('#record-form'), notice = document.querySelector('#notice');
 const monthNow = today().slice(0,7);
-let month = monthNow, week = monday(today()), filter = '', search = '', leadView = 'board', productionView = 'list', records = [], editing;
+let month = monthNow, week = monday(today()), filter = '', search = '', leadView = 'board', productionView = 'list', productionPage = 1, records = [], editing;
+const productionPageSize = 6;
 let appReady = false, noticeTimer, authUser = null, authMode = 'login', activationToken = '';
 let accessRequests = [], users = [], inviteLink = '', authFeedback = '';
 const sidebarPreference = 'gestivo-sidebar-collapsed';
@@ -35,7 +36,14 @@ const empty = (title, description, action='') => '<div class="empty"><span aria-
 const button = (label, action, primary=false, iconName='') => '<button type="button" class="'+(primary?'primary':'button')+(iconName?' has-icon':'')+'" data-action="'+esc(action)+'">'+(iconName?icon(iconName,16):'')+esc(label)+'</button>';
 const editButton = (id, label='Editar') => button(label,'edit:'+id,false,'edit-record');
 const section = (title, subtitle, content, extra='') => '<section class="panel"><div class="panel-head"><div><h2>'+esc(title)+'</h2>'+(subtitle?'<p>'+esc(subtitle)+'</p>':'')+'</div>'+extra+'</div>'+content+'</section>';
-const table = (headers, rows, fallback='') => rows.length ? '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>' : fallback;
+const table = (headers, rows, fallback='', options={}) => {
+  if (!rows.length) return fallback;
+  const mobileCards=Boolean(options.mobileCards), wide=!mobileCards&&headers.length>6;
+  const classes=['table-wrap',mobileCards?'is-card-table':'',wide?'is-wide-table':''].filter(Boolean).join(' ');
+  const region=wide?' role="region" tabindex="0" aria-label="Tabela com rolagem horizontal; deslize para ver todas as colunas"':'';
+  const hint=wide?'<p class="table-scroll-hint" aria-hidden="true">Deslize para ver todas as colunas</p>':'';
+  return '<div class="'+classes+'"'+region+'>'+hint+'<table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,index)=>'<td data-label="'+esc(headers[index])+'">'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+};
 const metricIcons = {'Publicações realizadas':'editorial-calendar','Leads gerados':'contacts','Novas assinaturas':'subscription','Receita recorrente':'recurring-revenue','Pendentes':'follow-up-clock','Em produção':'production-board','Execução':'completed-check','Em aberto':'contacts','Em teste':'follow-up-clock','Ganhos':'completed-check','Follow-ups vencidos':'follow-up-clock','Planejadas':'editorial-calendar','Realizadas':'completed-check','Em atraso':'follow-up-clock','Tarefas abertas':'production-board','Vencem hoje':'follow-up-clock','Concluídas':'completed-check','Visualizações':'views','Alcance / impressões':'reach','Interações':'interactions','Leads atribuídos':'contacts','Publicações':'editorial-calendar','Leads':'contacts','Assinaturas':'subscription'};
 const cards = items => '<div class="metrics">'+items.map(([label,value,note])=>'<article class="metric"><div class="metric-top"><span>'+esc(label)+'</span><b aria-hidden="true">'+icon(metricIcons[label] || 'overview-grid',20)+'</b></div><strong>'+esc(value)+'</strong><small>'+esc(note || '')+'</small></article>').join('')+'</div>';
 const monthControl = '<label class="period">Mês de referência <input aria-label="Mês de referência" type="month" id="month"></label>';
@@ -57,6 +65,12 @@ function syncSidebar() {
     if (sidebarCollapsed && name) link.title=name;
     else link.removeAttribute('title');
   });
+  syncMobileNavigation();
+}
+function syncMobileNavigation() {
+  const expanded=document.body.classList.contains('mobile-nav-open');
+  mobileNavToggle.setAttribute('aria-expanded',String(expanded));
+  mobileNavToggle.setAttribute('aria-label',expanded?'Fechar navegação':'Abrir navegação');
 }
 
 function graph(rows) {
@@ -80,7 +94,7 @@ function overview(all) {
       ['Receita recorrente',currency(m[12]),m[13]+' cancelamentos no mês']
     ])+
     '<div class="columns">'+section('Etapas comerciais','',graph([['Leads gerados',m[7]],['Qualificados',m[8]],['Demonstrações',m[9]],['Testes iniciados',m[10]],['Assinaturas',m[11]]]),'<a href="#leads">Ver funil</a>')+
-    section('Próximos contatos','',followups.length?table(['Lead','Data','Situação'],followups.map(r=>[editButton(r.id,r.data.B),dayLabel(r.data.L),status(deadline(r.data.L))])):empty('Nenhum follow-up agendado','Defina a data de acompanhamento ao cadastrar um lead.','<a href="#leads">Abrir funil</a>'))+'</div>'+
+    section('Próximos contatos','',followups.length?table(['Lead','Data','Situação'],followups.map(r=>[editButton(r.id,r.data.B),dayLabel(r.data.L),status(deadline(r.data.L))]),'',{mobileCards:true}):empty('Nenhum follow-up agendado','Defina a data de acompanhamento ao cadastrar um lead.','<a href="#leads">Abrir funil</a>'))+'</div>'+
     section('Audiência por plataforma','',audience(s.channels))+
     '<div class="columns">'+section('Execução editorial','',cards([['Pendentes',s.posts.length-m[0]],['Em produção',all.calendar.filter(r=>['Em produção','Em revisão'].includes(r.P)).length],['Execução',show(m[1],percent)]]))+
     section('Produção por etapa','Todo o calendário',graph(optionsFor('production','A').map(stage=>[stage,tasks.filter(t=>t.A===stage).length])))+'</div>';
@@ -94,7 +108,7 @@ function leadAnalytics(all) {
     return section(title,'Todos os leads',table(['Categoria','Leads','Assinaturas','Conversão'],names.map(name=>{
       const subset = all.leads.filter(r=>r[key]===name), won = subset.filter(r=>r.M).length;
       return [esc(name),show(subset.length),show(won),show(ratio(won,subset.length),percent)];
-    }),empty('Sem registros','A análise aparece conforme os leads são cadastrados.')));
+    }),empty('Sem registros','A análise aparece conforme os leads são cadastrados.'),{mobileCards:true}));
   };
   return '<div class="columns">'+breakdown('E','Conversão por canal')+breakdown('G','Dificuldades mais citadas')+'</div>'+
     section('Motivos de perda','',graph([...new Set(all.leads.filter(r=>r.I==='Perdido').map(r=>r.N).filter(Boolean))].map(v=>[v,all.leads.filter(r=>r.I==='Perdido'&&r.N===v).length])));
@@ -105,14 +119,14 @@ function leads(all) {
   const controls=toolbar('leads','I','Todos os status','<div class="switch">'+button('Quadro','board',leadView==='board','board-view')+button('Lista','list',leadView==='list','list-view')+'</div>');
   const board='<div class="board">'+stages.filter(stage=>!filter||stage===filter).map(stage=>{
     const items=rows.filter(r=>r.data.I===stage);
-    return '<section class="lane"><h2>'+status(stage)+' <small>'+items.length+'</small></h2>'+items.map(r=>'<article class="lead-card">'+editButton(r.id,r.data.B)+'<p>'+safe(r.data.C || r.data.E)+'</p><small>'+formatMoney(r.data.O)+'</small>'+(r.data.L&&openLead(r.data)?'<p>'+status(deadline(r.data.L))+' <small>'+dayLabel(r.data.L)+'</small></p>':'')+'</article>').join('')+(items.length?'':'<p class="lane-empty">Sem oportunidades</p>')+'</section>';
+    return '<section class="lane'+(items.length?'':' is-empty')+'"><h2>'+status(stage)+' <small>'+items.length+'</small></h2>'+items.map(r=>'<article class="lead-card">'+editButton(r.id,r.data.B)+'<p>'+safe(r.data.C || r.data.E)+'</p><small>'+formatMoney(r.data.O)+'</small>'+(r.data.L&&openLead(r.data)?'<p>'+status(deadline(r.data.L))+' <small>'+dayLabel(r.data.L)+'</small></p>':'')+'</article>').join('')+(items.length?'':'<p class="lane-empty">Sem oportunidades</p>')+'</section>';
   }).join('')+'</div>';
   return cards([['Em aberto',all.leads.filter(openLead).length],['Em teste',all.leads.filter(r=>r.I==='Em teste').length],
     ['Ganhos',all.leads.filter(r=>r.M).length],['Follow-ups vencidos',all.leads.filter(r=>openLead(r)&&r.L&&r.L<today()).length]])+controls+
-    (leadView==='board'?board:section('Oportunidades',rows.length+' registros',table(['Lead','Canal','Status','Qualificação','Follow-up','Mensalidade','Ação'],rows.map(({id,data:r})=>[safe(r.B),safe(r.E),status(r.I),status(r.H),dayLabel(r.L),formatMoney(r.O),editButton(id)]),empty('Nenhum lead encontrado','Cadastre um lead ou ajuste a busca.',button('Novo lead','new',true,'add-record')))))+
+    (leadView==='board'?board:section('Oportunidades',rows.length+' registros',table(['Lead','Canal','Status','Qualificação','Follow-up','Mensalidade','Ação'],rows.map(({id,data:r})=>[safe(r.B),safe(r.E),status(r.I),status(r.H),dayLabel(r.L),formatMoney(r.O),editButton(id)]),empty('Nenhum lead encontrado','Cadastre um lead ou ajuste a busca.',button('Novo lead','new',true,'add-record')),{mobileCards:true})))+
     '<div class="columns">'+section('Conversão por etapa','',table(['Etapa','Registros','% dos leads'],[
       ['Leads registrados',all.leads.length],['Qualificados',all.leads.filter(r=>r.H==='Qualificado').length],['Demonstrações',all.leads.filter(r=>r.J).length],['Testes',all.leads.filter(r=>r.K).length],['Assinaturas',all.leads.filter(r=>r.M).length]
-    ].map(([name,count])=>[name,show(count),show(ratio(count,all.leads.length),percent)])))+'</div>'+leadAnalytics(all);
+    ].map(([name,count])=>[name,show(count),show(ratio(count,all.leads.length),percent)]),'',{mobileCards:true}))+'</div>'+leadAnalytics(all);
 }
 function calendar(all) {
   const s=range(all,month);
@@ -121,7 +135,7 @@ function calendar(all) {
   return cards([['Planejadas',s.posts.length],['Realizadas',s.published.length],['Pendentes',s.posts.length-s.published.length],['Em atraso',s.late]])+
     toolbar('calendar','P','Todos os status')+section('Agenda editorial','',table(['Data','Tema','Plataforma','Responsável','Status','Situação','Ação'],
     rows.map(({id,data:r})=>[dayLabel(r.A),safe(r.D),safe(r.C),safe(r.M),status(r.P),status(complete(r)?'Publicado':r.P==='Backlog'?'Backlog':deadline(r.A)),editButton(id)]),
-    empty('Nenhuma publicação encontrada','Cadastre uma publicação ou escolha uma das datas da planilha.',button('Nova publicação','new',true,'add-record'))))+
+    empty('Nenhuma publicação encontrada','Cadastre uma publicação ou escolha uma das datas da planilha.',button('Nova publicação','new',true,'add-record')),{mobileCards:true}))+
     (presets.length?section('Datas do planejamento original','Selecione uma data para adicionar uma publicação.','<div class="slots">'+presets.map(day=>button(dayLabel(day),'date:'+day)).join('')+'</div>'):'');
 }
 function productionViewToggle() {
@@ -171,7 +185,8 @@ function productionCalendar(rows) {
       return '<button type="button" class="production-event '+productionTaskTone(record)+'" data-action="task-detail:'+esc(record.id)+'" aria-label="Abrir tarefa: '+esc(B)+'; '+esc(milestone)+'; prazo '+esc(due)+'">'+
         '<strong>'+esc(B||'Tarefa sem título')+'</strong><span>'+esc(A||'Sem etapa')+(E?' · '+esc(E):'')+'</span><small>'+esc(milestone)+(I?' · '+esc(I):'')+(H?' · '+esc(H):'')+'</small></button>';
     }).join('');
-    return '<article class="production-day'+(date===today()?' is-today':'')+'" aria-label="'+esc(dayLabel(date))+'"><div class="production-day-head"><time datetime="'+date+'">'+String(index+1).padStart(2,'0')+'</time><span>'+((byDate.get(date)||[]).length||'')+'</span></div><div class="production-day-items">'+items+'</div></article>';
+    const dayItems=byDate.get(date)||[],dayNumber=String(index+1).padStart(2,'0');
+    return '<article class="production-day'+(date===today()?' is-today':'')+(dayItems.length?' has-events':'')+'" aria-label="'+esc(weekdays[(firstOffset+index)%7]+' '+dayLabel(date))+'"><div class="production-day-head"><time datetime="'+date+'"><span class="production-day-weekday">'+weekdays[(firstOffset+index)%7]+'</span><span class="production-day-number">'+dayNumber+'</span></time><span>'+((byDate.get(date)||[]).length||'')+'</span></div><div class="production-day-items">'+items+'</div></article>';
   }).join('');
   const used=(firstOffset+count)%7;
   const trailing=used?Array.from({length:7-used},()=>'<div class="production-day-spacer" aria-hidden="true"></div>').join(''):'';
@@ -184,16 +199,29 @@ function productionCalendar(rows) {
 }
 function productionList(rows) {
   if (!rows.length) return empty('Nenhuma tarefa encontrada','Adicione uma pauta, roteiro ou outra tarefa de produção.',button('Nova tarefa','new',true,'add-record'));
-  return '<div class="table-wrap"><table><thead><tr>'+['Tarefa','Etapa','Responsável','Prazo','Prioridade','Status','Situação','Ação'].map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({id,data:record})=>
-    '<tr class="production-row" data-action="task-detail:'+esc(id)+'"><td><button type="button" class="task-title-button" data-action="task-detail:'+esc(id)+'">'+safe(record.B)+'</button></td><td>'+safe(record.A)+'</td><td>'+safe(record.E)+'</td><td>'+dayLabel(record.G)+'</td><td>'+safe(record.H)+'</td><td>'+status(record.I)+'</td><td>'+status(closedTask(record)?'Concluído':deadline(record.G))+'</td><td>'+editButton(id)+'</td></tr>'
+  const headers=['Tarefa','Etapa','Responsável','Prazo','Prioridade','Status','Situação','Ação'];
+  return '<div class="table-wrap is-card-table production-list"><table><thead><tr>'+headers.map(label=>'<th scope="col">'+label+'</th>').join('')+'</tr></thead><tbody>'+rows.map(({id,data:record})=>
+    '<tr class="production-row" data-action="task-detail:'+esc(id)+'"><td data-label="Tarefa"><button type="button" class="task-title-button" data-action="task-detail:'+esc(id)+'">'+safe(record.B)+'</button></td><td data-label="Etapa">'+safe(record.A)+'</td><td data-label="Responsável">'+safe(record.E)+'</td><td data-label="Prazo">'+dayLabel(record.G)+'</td><td data-label="Prioridade">'+safe(record.H)+'</td><td data-label="Status">'+status(record.I)+'</td><td data-label="Situação">'+status(closedTask(record)?'Concluído':deadline(record.G))+'</td><td data-label="Ação">'+editButton(id)+'</td></tr>'
   ).join('')+'</tbody></table></div>';
+}
+function productionPagination(total) {
+  const pageCount=Math.ceil(total/productionPageSize);
+  if (pageCount<2) return '';
+  const first=(productionPage-1)*productionPageSize+1,last=Math.min(productionPage*productionPageSize,total);
+  return '<div class="production-pagination" role="group" aria-label="Paginação da lista de produção">'+
+    '<button type="button" class="button" data-action="production-page:'+Math.max(1,productionPage-1)+'" aria-label="Página anterior"'+(productionPage===1?' disabled':'')+'>‹ <span>Anterior</span></button>'+
+    '<p id="production-pagination-status" role="status" aria-live="polite" tabindex="-1">'+first+'–'+last+' de '+total+' tarefas · Página '+productionPage+' de '+pageCount+'</p>'+
+    '<button type="button" class="button" data-action="production-page:'+Math.min(pageCount,productionPage+1)+'" aria-label="Próxima página"'+(productionPage===pageCount?' disabled':'')+'><span>Próxima</span> ›</button></div>';
 }
 function production(all) {
   const rows=group('production').filter(r=>isFiltered(r) && (!filter||r.data.A===filter)).sort((a,b)=>(a.data.G||'9999').localeCompare(b.data.G||'9999'));
+  const pageCount=Math.max(1,Math.ceil(rows.length/productionPageSize));
+  productionPage=Math.min(productionPage,pageCount);
+  const pageRows=rows.slice((productionPage-1)*productionPageSize,productionPage*productionPageSize);
   const opened=all.production.filter(r=>!closedTask(r));
   return cards([['Tarefas abertas',opened.length],['Em atraso',opened.filter(r=>r.G&&r.G<today()).length],['Vencem hoje',opened.filter(r=>r.G===today()).length],['Concluídas',all.production.length-opened.length]])+
     toolbar('production','A','Todas as etapas',productionViewToggle())+
-    (productionView==='calendar'?productionCalendar(rows):section('Tarefas de produção',rows.length+' registros',productionList(rows)));
+    (productionView==='calendar'?productionCalendar(rows):section('Tarefas de produção',rows.length+' registros',productionList(pageRows)+productionPagination(rows.length)));
 }
 function media() {
   const rows=group('performance').filter(r=>r.data.A.startsWith(month)&&isFiltered(r)&&(!filter||r.data.Z===filter));
@@ -205,7 +233,7 @@ function media() {
     section('Totais por plataforma','',table(['Plataforma','Seguidores via posts','Engajamento','CTR','Cliques → leads','Retenção média','Compart. + salv. / alcance ou views / impressões'],platforms.filter(p=>!filter||p===filter).map(p=>{
       const m=performance(rows.filter(r=>r.data.Z===p).map(r=>r.data),p);
       return [esc(p),show(m.followers),show(m.engagement,percent),show(m.ctr,percent),show(m.clickLead,percent),show(m.retention,percent),show(m.secondary,percent)];
-    })));
+    }),'',{mobileCards:true}));
 }
 function goals(all) {
   const current=range(all,month), last=range(all,shiftMonth(month,-1));
@@ -220,15 +248,15 @@ function goals(all) {
     const evolution=value==null||previous==null?null:ratio(Number(value-previous),Number(previous));
     return [esc(field.label),format(goal),format(value),format(gap),achievement==null?'—':badge(show(achievement,percent),achievement>=1?'green':achievement>=0.7?'amber':'red'),format(previous),show(evolution,percent)];
   });
-  return section('Meta × resultado','',table(['Indicador','Meta','Resultado','Diferença','Atingimento','Mês anterior','Evolução'],rows),
+  return section('Meta × resultado','',table(['Indicador','Meta','Resultado','Diferença','Atingimento','Mês anterior','Evolução'],rows,'',{mobileCards:true}),
     button(configured?'Editar metas e seguidores':'Definir metas e seguidores',configured?'edit:'+configured.id:'new',true,configured?'edit-record':'add-record'));
 }
 function weekly(all) {
   const end=shiftDay(week,6), s=summarize(all,week,end), m=s.metrics, isFuture=week>today();
   const r=group('weekly').find(entry=>entry.data.A===week);
   return cards([['Publicações',isFuture?'—':m[0]],['Visualizações',isFuture?'—':show(m[6])],['Leads',isFuture?'—':m[7],isFuture?'':m[8]+' qualificados'],['Assinaturas',isFuture?'—':m[11],isFuture?'':m[10]+' testes iniciados']])+
-    section('Conteúdos publicados','',table(['Data','Tema','Plataforma'],(isFuture?[]:s.published).map(item=>[dayLabel(item.A),safe(item.D),safe(item.C)]),empty('Sem publicações registradas','Os itens publicados no calendário aparecem aqui.')))+
-    section('Seguidores via posts','',table(['Plataforma','Seguidores / inscritos'],s.channels.map(c=>[esc(c.platform),isFuture?'—':show(c.followers)])))+
+    section('Conteúdos publicados','',table(['Data','Tema','Plataforma'],(isFuture?[]:s.published).map(item=>[dayLabel(item.A),safe(item.D),safe(item.C)]),empty('Sem publicações registradas','Os itens publicados no calendário aparecem aqui.'),{mobileCards:true}))+
+    section('Seguidores via posts','',table(['Plataforma','Seguidores / inscritos'],s.channels.map(c=>[esc(c.platform),isFuture?'—':show(c.followers)]),'',{mobileCards:true}))+
     section('Análise da semana','',r?'<dl class="notes">'+fields.weekly.slice(1).map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+safe(r.data[f.key])+'</dd></div>').join('')+'</dl>':empty('Análise ainda não preenchida','Adicione as conclusões da reunião semanal.'),button(r?'Editar análise':'Preencher análise',r?'edit:'+r.id:'new',true,r?'edit-record':'add-record'));
 }
 const views={overview,leads,calendar,production,performance:media,goals,weekly};
@@ -267,8 +295,8 @@ function adminAccess() {
     account.status==='invited'?button('Gerar novo convite','resend:'+account.id,false,'copy-link'):account.role==='member'&&account.status==='active'?button('Suspender','disable:'+account.id):account.role==='member'&&account.status==='disabled'?button('Reativar acesso','enable:'+account.id):'—'
   ]);
   const link=inviteLink?'<div class="invite-link"><strong>Convite pronto para compartilhar</strong><p>Envie este link por um canal combinado. Ele expira em 24 horas e só pode ser usado uma vez.</p><input id="activation-link" readonly aria-label="Link de ativação" value="'+esc(inviteLink)+'">'+button('Copiar link','copy-invite',true,'copy-link')+'</div>':'';
-  return link+section('Pedidos pendentes',pending.length+' pendentes',table(['Pessoa','E-mail','Solicitado','Ação'],requestRows,empty('Nenhum pedido pendente','Novas solicitações aparecerão nesta lista.')))+
-    section('Acesso à equipe',users.length+' contas',table(['Pessoa','E-mail','Perfil','Acesso','Ação'],usersRows,empty('Nenhuma conta cadastrada','O administrador inicial aparece após a configuração do banco.')));
+  return link+section('Pedidos pendentes',pending.length+' pendentes',table(['Pessoa','E-mail','Solicitado','Ação'],requestRows,empty('Nenhum pedido pendente','Novas solicitações aparecerão nesta lista.'),{mobileCards:true}))+
+    section('Acesso à equipe',users.length+' contas',table(['Pessoa','E-mail','Perfil','Acesso','Ação'],usersRows,empty('Nenhuma conta cadastrada','O administrador inicial aparece após a configuração do banco.'),{mobileCards:true}));
 }
 
 function render() {
@@ -453,6 +481,11 @@ main.addEventListener('submit',event=>{
   if (event.target.id==='public-auth') submitAuth(event);
 });
 document.addEventListener('click',async event=>{
+  if (event.target.closest('#mobile-nav-toggle')) {
+    document.body.classList.toggle('mobile-nav-open');
+    syncMobileNavigation();
+    return;
+  }
   if (event.target.closest('#sidebar-toggle')) {
     sidebarCollapsed=!sidebarCollapsed;
     try { localStorage.setItem(sidebarPreference,sidebarCollapsed?'1':'0'); } catch {}
@@ -525,6 +558,11 @@ document.addEventListener('click',async event=>{
   if (action==='close-details') detailsDialog.close();
   if (action==='board'||action==='list') { leadView=action; render(); }
   if (action==='production-view') { productionView=value; render(); }
+  if (action==='production-page') {
+    productionPage=Number(value);
+    render();
+    document.querySelector('#production-pagination-status')?.focus({preventScroll:true});
+  }
   if (action==='archive' && confirm('Arquivar este registro? Ele sairá das listas e dos indicadores.')) {
     const {kind,id}=editing;
     target.disabled=true;
@@ -546,17 +584,20 @@ main.addEventListener('change',event=>{
   const {id,value}=event.target;
   if (id==='month' && /^\d{4}-\d{2}$/.test(value)) month=value;
   if (id==='week' && value) week=monday(value);
-  if (id==='filter') filter=value;
+  if (id==='filter') { filter=value; if (page()==='production') productionPage=1; }
   if (['month','week','filter'].includes(id)) { render(); document.getElementById(id)?.focus(); }
 });
 main.addEventListener('input',event=>{
   if (event.target.id!=='search') return;
   search=event.target.value;
+  if (page()==='production') productionPage=1;
   render();
   document.querySelector('#search').focus();
 });
 window.addEventListener('hashchange',async()=>{
-  filter='';search='';
+  document.body.classList.remove('mobile-nav-open');
+  syncMobileNavigation();
+  filter='';search='';productionPage=1;
   if (location.hash.startsWith('#activate=')) {
     const activation=location.hash.match(/^#activate=([A-Za-z0-9_-]{1,100})$/u);
     activationToken=activation?.[1]||'';
