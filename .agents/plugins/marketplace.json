@@ -1,0 +1,20 @@
+{
+  "name": "gestivo-crm-plugins",
+  "interface": {
+    "displayName": "Gestivo"
+  },
+  "plugins": [
+    {
+      "name": "gestivo-crm-local",
+      "source": {
+        "source": "local",
+        "path": "./plugins/gestivo-crm-local"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

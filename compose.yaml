@@ -1,3 +1,4 @@
+name: crm-operacional
 services:
   crm-postgres:
     image: postgres:17-alpine
