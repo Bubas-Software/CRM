@@ -246,7 +246,15 @@ export function createOAuthHandler({
   }
 
   async function authorizePost(req, res) {
-    if (!sameOrigin(req)) return oauthResponse(res, 403, { error: 'A origem desta solicitação é inválida.' });
+    // Some embedded browsers omit Origin on a same-origin HTML form POST.
+    // This exception is limited to the public host and the browser's same-origin
+    // Fetch Metadata signal; the per-flow CSRF token is still checked below.
+    const sameOriginFormFallback = !req.headers.origin
+      && req.headers['sec-fetch-site'] === 'same-origin'
+      && req.headers.host === publicUrl.host;
+    if (!sameOriginFormFallback && !sameOrigin(req)) {
+      return oauthResponse(res, 403, { error: 'A origem desta solicitação é inválida.' });
+    }
     const form = await readForm(req);
     const flowId = single(form, 'flow_id', 36);
     const csrf = single(form, 'csrf', 64);
