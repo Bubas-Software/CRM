@@ -443,6 +443,12 @@
         "label": "Observações",
         "type": "textarea",
         "required": false
+      },
+      {
+        "key": "M",
+        "label": "Briefing / roteiro",
+        "type": "textarea",
+        "required": false
       }
     ],
     "performance": [
