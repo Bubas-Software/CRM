@@ -32,12 +32,12 @@ function displayClientName(redirectUri) {
   return 'Aplicativo MCP';
 }
 
-function redirectToClient(res, redirectUri, values) {
+function redirectToClient(res, redirectUri, values, status = 302) {
   const callback = new URL(redirectUri);
   for (const [key, value] of Object.entries(values)) {
     if (value !== undefined && value !== null) callback.searchParams.set(key, value);
   }
-  res.writeHead(302, { Location: callback.href, 'Cache-Control': 'no-store' });
+  res.writeHead(status, { Location: callback.href, 'Cache-Control': 'no-store' });
   res.end();
 }
 
@@ -132,6 +132,11 @@ function single(form, key, maxLength = 2000) {
 
 function oauthError(res, error, description, status = 400) {
   return oauthResponse(res, status, { error, error_description: description });
+}
+
+function oauthTokenError(res, error, description, status = 400) {
+  console.warn('mcp_oauth_token_rejected', JSON.stringify({ error }));
+  return oauthError(res, error, description, status);
 }
 
 function validClientMetadata(body) {
@@ -291,7 +296,7 @@ export function createOAuthHandler({
         WHERE id = $1 AND csrf_token_hash = $2 AND consumed_at IS NULL`, [flowId, tokenHash(csrf)]);
       return redirectToClient(res, flow.redirect_uri, {
         error: 'access_denied', error_description: 'O usuário recusou o acesso.', state: flow.state, iss: issuer,
-      });
+      }, 303);
     }
     if (!flow.user_id || !flow.company_id) {
       return html(res, 401, page({ flowId, csrf, clientName: displayClientName(flow.redirect_uri), scopes: flow.scopes, message: 'Entre na sua conta antes de autorizar.' }));
@@ -321,7 +326,7 @@ export function createOAuthHandler({
       return html(res, 400, page({ clientName: displayClientName(flow.redirect_uri), scopes: flow.scopes, message: 'A solicitação expirou. Volte ao aplicativo e tente novamente.' }));
     }
 
-    return redirectToClient(res, flow.redirect_uri, { code, state: flow.state, iss: issuer });
+    return redirectToClient(res, flow.redirect_uri, { code, state: flow.state, iss: issuer }, 303);
   }
 
   async function registerClient(req, res) {
@@ -370,13 +375,14 @@ export function createOAuthHandler({
   }
 
   async function token(req, res) {
+    console.info('mcp_oauth_token_request_received');
     const form = await readForm(req);
-    if (req.headers.authorization) return oauthError(res, 'invalid_client', 'Este servidor aceita clientes públicos com PKCE.');
-    if (form.getAll('resource').length > 1) return oauthError(res, 'invalid_request', 'Informe um único recurso.');
+    if (req.headers.authorization) return oauthTokenError(res, 'invalid_client', 'Este servidor aceita clientes públicos com PKCE.');
+    if (form.getAll('resource').length > 1) return oauthTokenError(res, 'invalid_request', 'Informe um único recurso.');
     const grantType = single(form, 'grant_type', 80);
     const clientId = single(form, 'client_id', 160);
     const client = await getClient(clientId);
-    if (!client || client.token_endpoint_auth_method !== 'none') return oauthError(res, 'invalid_client', 'Cliente OAuth inválido.', 401);
+    if (!client || client.token_endpoint_auth_method !== 'none') return oauthTokenError(res, 'invalid_client', 'Cliente OAuth inválido.', 401);
 
     if (grantType === 'authorization_code') {
       const code = single(form, 'code', 100);
@@ -405,14 +411,15 @@ export function createOAuthHandler({
         const issued = await issueToken(client, { user_id: authorization.user_id, company_id: authorization.company_id }, authorization.scopes, authorization.resource, db);
         result = issued;
         });
+        console.info('mcp_oauth_token_issued', JSON.stringify({ grant_type: 'authorization_code' }));
         return oauthResponse(res, 200, result);
       } catch (error) {
-        return oauthError(res, error.message === 'invalid_target' ? 'invalid_target' : 'invalid_grant', 'Código inválido, expirado ou já utilizado.');
+        return oauthTokenError(res, error.message === 'invalid_target' ? 'invalid_target' : 'invalid_grant', 'Código inválido, expirado ou já utilizado.');
       }
     }
 
     if (grantType === 'refresh_token') {
-      if (!client.grant_types.includes('refresh_token')) return oauthError(res, 'unauthorized_client', 'Este cliente não habilitou renovação de token.');
+      if (!client.grant_types.includes('refresh_token')) return oauthTokenError(res, 'unauthorized_client', 'Este cliente não habilitou renovação de token.');
       const refreshToken = single(form, 'refresh_token', 100);
       const presentedResource = single(form, 'resource', 1000);
       try {
@@ -430,13 +437,14 @@ export function createOAuthHandler({
         issued = await issueToken(client,
           { user_id: old.user_id, company_id: old.company_id }, old.scopes, old.resource, db, old.refresh_expires_at);
         });
+        console.info('mcp_oauth_token_issued', JSON.stringify({ grant_type: 'refresh_token' }));
         return oauthResponse(res, 200, issued);
       } catch (error) {
-        return oauthError(res, error.message === 'invalid_target' ? 'invalid_target' : 'invalid_grant', 'Token inválido, expirado ou já renovado.');
+        return oauthTokenError(res, error.message === 'invalid_target' ? 'invalid_target' : 'invalid_grant', 'Token inválido, expirado ou já renovado.');
       }
     }
 
-    return oauthError(res, 'unsupported_grant_type', 'Tipo de autorização não suportado.');
+    return oauthTokenError(res, 'unsupported_grant_type', 'Tipo de autorização não suportado.');
   }
 
   async function revoke(req, res) {
