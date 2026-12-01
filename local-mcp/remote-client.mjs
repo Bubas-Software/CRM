@@ -1,51 +1,30 @@
-import { Client, StreamableHTTPClientTransport, UnauthorizedError } from '@modelcontextprotocol/client';
-import { CRM_MCP_URL } from './oauth-provider.mjs';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
-function createRemoteClient(profile, provider) {
+export function createRemoteClient(profile, config) {
   const client = new Client({
     name: 'gestivo-crm-local-' + profile,
     version: '1.0.0',
   });
-  const transport = new StreamableHTTPClientTransport(CRM_MCP_URL, {
-    authProvider: provider,
-    redirectPolicy: 'error',
+  const transport = new StreamableHTTPClientTransport(config.url, {
+    authProvider: { token: async () => config.token },
+    requestInit: { redirect: 'error' },
+    redirectPolicy: 'same-origin',
   });
   return { client, transport };
 }
 
-function isUnauthorized(error) {
-  return error instanceof UnauthorizedError || error?.name === 'UnauthorizedError';
-}
-
-async function closeConnection(connection) {
-  if (!connection) return;
-  await connection.client.close().catch(() => {});
-  await connection.transport.close().catch(() => {});
-}
-
-export async function connectRemote(profile, provider) {
-  let connection = createRemoteClient(profile, provider);
+export async function connectRemote(profile, config) {
+  const connection = createRemoteClient(profile, config);
   try {
     await connection.client.connect(connection.transport);
     return connection;
   } catch (error) {
-    if (!isUnauthorized(error)) {
-      await closeConnection(connection);
-      throw new Error('Não foi possível conectar ao servidor MCP do CRM Gestivo.');
+    await connection.client.close().catch(() => {});
+    await connection.transport.close().catch(() => {});
+    if (error?.name === 'UnauthorizedError' || error?.name === 'SdkHttpError') {
+      throw new Error('A chave do arquivo local foi recusada. Gere uma nova conexão no Gestivo CRM.');
     }
-  }
-
-  try {
-    const callbackParams = await provider.waitForCallback();
-    await connection.transport.finishAuth(callbackParams);
-    await closeConnection(connection);
-    connection = createRemoteClient(profile, provider);
-    await connection.client.connect(connection.transport);
-    return connection;
-  } catch (error) {
-    await closeConnection(connection);
-    if (error instanceof Error && /autorização|autoriza|OAuth/iu.test(error.message)) throw error;
-    throw new Error('A autorização local não foi concluída. Inicie a conexão novamente.');
+    throw new Error('Não foi possível conectar ao servidor MCP do CRM Gestivo. Confira a internet e o endereço no arquivo local.');
   }
 }
 
@@ -60,24 +39,15 @@ export async function listAllRemoteTools(connection) {
   return tools;
 }
 
-export async function callRemoteTool(profile, provider, getConnection, setConnection, name, args) {
-  let connection = await getConnection();
+export function filterRemoteTools(tools, enableWrites) {
+  if (enableWrites) return tools;
+  return tools.filter(tool => !/^crm_(?:criar|atualizar|arquivar)_/u.test(tool.name));
+}
+
+export async function callRemoteTool(connection, name, args) {
   try {
     return await connection.client.callTool({ name, arguments: args });
-  } catch (error) {
-    if (!isUnauthorized(error) || !provider.hasPendingCallback) {
-      throw new Error('O CRM não concluiu a chamada. Confira se a conta continua ativa e autorizada.');
-    }
-    try {
-      const callbackParams = await provider.waitForCallback();
-      await connection.transport.finishAuth(callbackParams);
-      await closeConnection(connection);
-      connection = await connectRemote(profile, provider);
-      setConnection(connection);
-      return await connection.client.callTool({ name, arguments: args });
-    } catch {
-      await closeConnection(connection);
-      throw new Error('A autorização do CRM expirou. Execute novamente o comando local de conexão.');
-    }
+  } catch {
+    throw new Error('O CRM não concluiu a chamada. Confira se o arquivo local está válido e a conta continua ativa.');
   }
 }

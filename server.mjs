@@ -26,6 +26,9 @@ const assets = {
   '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'],
   '/metrics.js': ['metrics.js', 'text/javascript'],
+  '/mcp-config': ['mcp-config.html', 'text/html'],
+  '/mcp-config.js': ['mcp-config.js', 'text/javascript'],
+  '/mcp-config.css': ['mcp-config.css', 'text/css'],
   '/schema.json': ['schema.json', 'application/json'],
   '/oauth.css': ['oauth.css', 'text/css'],
   '/logo.png': ['logo.png', 'image/png'],
@@ -509,6 +512,30 @@ async function handle(req, res) {
   if (pathname === '/api/auth/me' && req.method === 'GET') {
     const user = await sessionFor(req);
     return json(res, 200, user ? { authenticated: true, user } : { authenticated: false });
+  }
+  if (pathname === '/api/mcp/tokens') {
+    if (!oauth.enabled) return json(res, 404, { error: 'A conexão MCP está desativada.' });
+    if (req.method !== 'GET' && req.method !== 'POST') return methodNotAllowed(res);
+    if (req.method === 'POST' && !requireBrowserMutation(req, res)) return;
+    const user = await requireSession(req, res);
+    if (!user) return;
+    if (req.method === 'GET') return json(res, 200, await oauth.listLocalTokens(user));
+    if (!allowAttempt(req, 'mcp-token-create', 10, 60 * 60_000)) {
+      return json(res, 429, { error: 'Muitas conexões foram criadas. Tente novamente mais tarde.' });
+    }
+    const body = await readJson(req);
+    const created = await oauth.createLocalToken(user, body);
+    return json(res, 201, created);
+  }
+  const mcpTokenMatch = /^\/api\/mcp\/tokens\/([0-9a-f-]{36})$/iu.exec(pathname);
+  if (mcpTokenMatch) {
+    if (!oauth.enabled) return json(res, 404, { error: 'A conexão MCP está desativada.' });
+    if (req.method !== 'DELETE') return methodNotAllowed(res);
+    if (!requireBrowserMutation(req, res)) return;
+    const user = await requireSession(req, res);
+    if (!user) return;
+    const revoked = await oauth.revokeLocalToken(user, mcpTokenMatch[1]);
+    return revoked ? json(res, 200, {}) : json(res, 404, { error: 'A conexão não foi encontrada.' });
   }
   if (pathname === '/api/records' && req.method === 'GET') {
     const user = await requireSession(req, res);

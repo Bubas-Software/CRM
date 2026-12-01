@@ -8,7 +8,6 @@
     "start": "node --env-file-if-exists=.env server.mjs",
     "dev": "node --watch --env-file-if-exists=.env server.mjs",
     "admin:create": "node --env-file-if-exists=.env seed-admin.mjs",
-    "mcp:login": "node local-mcp/auth.mjs",
     "mcp:local": "node local-mcp/server.mjs",
     "mcp:build-plugin": "esbuild local-mcp/server.mjs --bundle --platform=node --format=esm --target=node24 --outfile=plugins/gestivo-crm-local/server.mjs",
     "test": "node --test"

@@ -23,27 +23,13 @@ function isSafeRedirectUri(value) {
   if (value === 'https://chatgpt.com/connector_platform_oauth_redirect'
     || /^https:\/\/chatgpt\.com\/connector\/oauth\/[A-Za-z0-9_-]{1,120}$/u.test(value)
     || value === 'https://claude.ai/api/mcp/auth_callback') return true;
-
-  try {
-    const callback = new URL(value);
-    const port = Number(callback.port);
-    return callback.protocol === 'http:'
-      && callback.hostname === '127.0.0.1'
-      && callback.pathname === '/oauth/callback'
-      && value === callback.href
-      && port >= 1024 && port <= 65535
-      && !callback.username && !callback.password
-      && !callback.search && !callback.hash;
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 function displayClientName(redirectUri) {
   const hostname = new URL(redirectUri).hostname;
   if (hostname === 'chatgpt.com') return 'ChatGPT';
   if (hostname === 'claude.ai') return 'Claude';
-  if (hostname === '127.0.0.1') return 'Gestivo CRM local';
   return 'Aplicativo MCP';
 }
 
@@ -478,12 +464,43 @@ export function createOAuthHandler({
 
   async function authenticateAccessToken(req, res) {
     const header = req.headers.authorization || '';
-    const match = /^Bearer ([A-Za-z0-9_-]{40,50})$/u.exec(header);
+    const match = /^Bearer ([A-Za-z0-9_-]{40,60})$/u.exec(header);
     if (!match) {
       oauthResponse(res, 401, { error: 'authorization_required' }, {
         'WWW-Authenticate': `Bearer resource_metadata="${resourceMetadataUrl}", scope="${READ_SCOPE} ${WRITE_SCOPE}"`,
       });
       return null;
+    }
+    if (match[1].startsWith('gcrm_')) {
+      const result = await pool.query(`SELECT token.id, token.scopes, token.expires_at,
+          users.id AS user_id, users.company_id, users.role, users.name, users.email
+        FROM mcp_api_tokens AS token
+        JOIN users ON users.id = token.user_id AND users.company_id = token.company_id
+        WHERE token.token_hash = $1 AND token.revoked_at IS NULL
+          AND token.expires_at > now() AND users.status = 'active'`, [tokenHash(match[1])]);
+      const record = result.rows[0];
+      if (!record || !record.scopes.includes(READ_SCOPE)) {
+        oauthResponse(res, 401, { error: 'invalid_token' }, {
+          'WWW-Authenticate': `Bearer error="invalid_token", resource_metadata="${resourceMetadataUrl}", scope="${READ_SCOPE} ${WRITE_SCOPE}"`,
+        });
+        return null;
+      }
+      await pool.query('UPDATE mcp_api_tokens SET last_used_at = now(), updated_at = now() WHERE id = $1', [record.id]);
+      return {
+        token: match[1],
+        clientId: 'crm-local-' + record.id,
+        scopes: record.scopes,
+        expiresAt: Math.floor(new Date(record.expires_at).getTime() / 1000),
+        resource: new URL(resource),
+        resourceMetadataUrl,
+        extra: {
+          userId: record.user_id,
+          companyId: record.company_id,
+          role: record.role,
+          name: record.name,
+          email: record.email,
+        },
+      };
     }
     const result = await pool.query(`SELECT token.client_id, token.scopes, token.resource, token.access_expires_at,
         users.id AS user_id, users.company_id, users.role, users.name, users.email
@@ -515,6 +532,50 @@ export function createOAuthHandler({
         email: record.email,
       },
     };
+  }
+
+  async function createLocalToken(user, { name, writeAccess = false } = {}) {
+    const safeName = typeof name === 'string' ? name.trim() : '';
+    if (!safeName || safeName.length > 80) throw new Error('Informe um nome de até 80 caracteres para a conexão.');
+    if (typeof writeAccess !== 'boolean') throw new Error('A permissão de escrita precisa ser verdadeira ou falsa.');
+    const id = randomUUID();
+    const tokenValue = 'gcrm_' + randomBytes(32).toString('base64url');
+    const scopes = writeAccess ? [READ_SCOPE, WRITE_SCOPE] : [READ_SCOPE];
+    const result = await pool.query(`INSERT INTO mcp_api_tokens
+      (id, name, token_hash, scopes, user_id, company_id, expires_at)
+      VALUES ($1, $2, $3, $4, $5, $6, now() + interval '365 days')
+      RETURNING created_at, expires_at`,
+    [id, safeName, tokenHash(tokenValue), scopes, user.user_id, user.company_id]);
+    return {
+      id,
+      name: safeName,
+      token: tokenValue,
+      scopes,
+      createdAt: result.rows[0].created_at,
+      expiresAt: result.rows[0].expires_at,
+    };
+  }
+
+  async function listLocalTokens(user) {
+    const result = await pool.query(`SELECT id, name, scopes, created_at, expires_at, last_used_at, revoked_at
+      FROM mcp_api_tokens WHERE user_id = $1 AND company_id = $2 ORDER BY created_at DESC`,
+    [user.user_id, user.company_id]);
+    return result.rows.map(row => ({
+      id: row.id,
+      name: row.name,
+      scopes: row.scopes,
+      createdAt: row.created_at,
+      expiresAt: row.expires_at,
+      lastUsedAt: row.last_used_at,
+      revokedAt: row.revoked_at,
+    }));
+  }
+
+  async function revokeLocalToken(user, id) {
+    const result = await pool.query(`UPDATE mcp_api_tokens SET revoked_at = now(), updated_at = now()
+      WHERE id = $1 AND user_id = $2 AND company_id = $3 AND revoked_at IS NULL RETURNING id`,
+    [id, user.user_id, user.company_id]);
+    return result.rowCount > 0;
   }
 
   async function handle(req, res, pathname) {
@@ -580,5 +641,5 @@ export function createOAuthHandler({
     return false;
   }
 
-  return { handle, resource, resourceMetadataUrl };
+  return { handle, resource, resourceMetadataUrl, enabled, createLocalToken, listLocalTokens, revokeLocalToken };
 }
