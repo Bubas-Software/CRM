@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomBytes, randomUUID, scrypt } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scrypt } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:net';
 import { promisify } from 'node:util';
 import { test } from 'node:test';
 import pg from 'pg';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 
 const { Pool } = pg;
 const scryptAsync = promisify(scrypt);
@@ -79,6 +80,7 @@ test('login, aprovação, convite de uso único, isolamento da empresa e valor N
         CRM_PORT: String(port),
         CRM_PUBLIC_URL: baseUrl,
         CRM_TRUST_PROXY: '0',
+        CRM_MCP_ENABLED: '1',
       };
       child = spawn(process.execPath, ['server.mjs'], { cwd: new URL('..', import.meta.url), env: environment, stdio: ['ignore', 'ignore', 'pipe'] });
       let startupError = '';
@@ -142,6 +144,47 @@ test('login, aprovação, convite de uso único, isolamento da empresa e valor N
       const memberCookie = await login(baseUrl, 'member@crm-test.local', memberPassword);
       const adminRouteDenied = await api(baseUrl, '/api/admin/requests', { cookie: memberCookie });
       assert.equal(adminRouteDenied.status, 403);
+
+      const connectionResponse = await api(baseUrl, '/api/mcp/tokens', {
+        cookie: memberCookie, method: 'POST', body: { name: 'Cliente de teste', writeAccess: true },
+      });
+      assert.equal(connectionResponse.status, 201);
+      const localToken = await connectionResponse.json();
+      assert.match(localToken.token, /^gcrm_[A-Za-z0-9_-]{43}$/u);
+      const storedToken = await adminPool.query(`SELECT token_hash, scopes, user_id, company_id
+        FROM "${schema}".mcp_api_tokens WHERE id = $1`, [localToken.id]);
+      assert.deepEqual(storedToken.rows[0].token_hash, createHash('sha256').update(localToken.token).digest());
+      assert.deepEqual(storedToken.rows[0].scopes, ['crm:read', 'crm:write']);
+      assert.equal(storedToken.rows[0].user_id, memberId);
+      assert.equal(storedToken.rows[0].company_id, companyId);
+
+      const listedConnections = await api(baseUrl, '/api/mcp/tokens', { cookie: memberCookie });
+      const [listedToken] = await listedConnections.json();
+      assert.equal(listedToken.id, localToken.id);
+      assert.equal(Object.hasOwn(listedToken, 'token'), false, 'listing a connection never returns its secret');
+
+      const mcpClient = new Client({ name: 'crm-test-client', version: '1.0.0' });
+      const mcpTransport = new StreamableHTTPClientTransport(new URL('/mcp', baseUrl), {
+        authProvider: { token: async () => localToken.token },
+        requestInit: { redirect: 'error' },
+      });
+      try {
+        await mcpClient.connect(mcpTransport);
+        const toolPage = await mcpClient.listTools();
+        assert.ok(toolPage.tools.some(tool => tool.name === 'crm_criar_lead'));
+        const profile = await mcpClient.callTool({ name: 'crm_perfil', arguments: {} });
+        assert.equal(JSON.parse(profile.content[0].text).email, 'member@crm-test.local');
+      } finally {
+        await mcpClient.close().catch(() => {});
+        await mcpTransport.close().catch(() => {});
+      }
+
+      const revokedToken = await api(baseUrl, `/api/mcp/tokens/${localToken.id}`, {
+        cookie: memberCookie, method: 'DELETE', body: {},
+      });
+      assert.equal(revokedToken.status, 200);
+      const revokedAuth = await fetch(baseUrl + '/mcp', { headers: { Authorization: `Bearer ${localToken.token}` } });
+      assert.equal(revokedAuth.status, 401, 'revoked local keys cannot authenticate');
 
       const secondCompanyId = randomUUID();
       const secondUserId = randomUUID();

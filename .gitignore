@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 !.env.production.example
+gestivo-crm-*.txt
 node_modules/
 data/
 .icon-work/

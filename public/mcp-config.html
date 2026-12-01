@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conexões locais · Gestivo CRM</title>
+  <link rel="stylesheet" href="/mcp-config.css">
+</head>
+<body>
+  <main class="page">
+    <a class="back-link" href="/">← Voltar ao CRM</a>
+    <header class="page-header">
+      <img src="/logo-dark.png" alt="Gestivo">
+      <p class="eyebrow">Integração local</p>
+      <h1>Conexões MCP</h1>
+      <p class="intro">Gere um arquivo de credenciais para conectar o ChatGPT Desktop ou o Claude Desktop ao seu CRM.</p>
+    </header>
+
+    <section class="card" aria-labelledby="create-heading">
+      <h2 id="create-heading">Criar conexão</h2>
+      <form id="create-form">
+        <label for="profile">Aplicativo</label>
+        <select id="profile" name="profile">
+          <option value="chatgpt">ChatGPT Desktop</option>
+          <option value="claude">Claude Desktop</option>
+        </select>
+
+        <label for="name">Nome da conexão</label>
+        <input id="name" name="name" maxlength="80" value="ChatGPT Desktop" required>
+
+        <label class="check-row" for="write-access">
+          <input id="write-access" type="checkbox" checked>
+          <span>Permitir leitura e alterações no CRM</span>
+        </label>
+        <p class="hint">O arquivo baixado contém uma chave de acesso única, válida por 365 dias. Guarde-o fora do repositório e revogue a conexão aqui quando não precisar mais dela.</p>
+        <button class="primary" type="submit">Gerar arquivo de credenciais</button>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card" aria-labelledby="tokens-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="tokens-heading">Conexões ativas</h2>
+          <p class="hint">As chaves são exibidas somente no arquivo baixado quando são criadas.</p>
+        </div>
+        <button class="secondary" id="refresh" type="button">Atualizar</button>
+      </div>
+      <div id="token-list" class="token-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/mcp-config.js" defer></script>
+</body>
+</html>
